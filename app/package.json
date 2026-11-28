@@ -20,10 +20,18 @@
     "@antora/logger": "3.2.3",
     "@antora/navigation-builder": "3.2.3",
     "@antora/playbook-builder": "3.2.3",
-    "@plantuml/core": "1.2026.10"
+    "@plantuml/core": "1.2026.10",
+    "chokidar": "6.0.0"
   },
   "devDependencies": {
     "@antora/site-generator": "3.2.3",
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

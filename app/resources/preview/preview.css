@@ -60,6 +60,10 @@ caption.title { text-align: left; caption-side: top; }
 .admonitionblock.warning td.content { border-color: var(--warning); }
 .admonitionblock.caution td.content { border-color: var(--caution); }
 .lead, .paragraph.lead > p { font-size: 1.15rem; }
+[class*="studio-line-"] { cursor: text; }
+.studio-reveal { box-shadow: -6px 0 0 -3px var(--link); }
+.studio-plain:hover > p { outline: 1px dashed var(--line); outline-offset: 3px; }
+p.studio-editing { outline: 2px solid var(--link) !important; outline-offset: 3px; background: var(--code-bg); }
 .studio-plantuml-pending { color: var(--muted); font-style: italic; }
 .studio-plantuml-error .content { outline: 2px solid var(--important); outline-offset: 4px; }
 /* @asciidoctor/tabs */

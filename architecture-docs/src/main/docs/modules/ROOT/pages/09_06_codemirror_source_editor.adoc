@@ -31,6 +31,26 @@ ifndef::imagesdir[:imagesdir: ../images]
 `codemirror-asciidoc` is not usable, write a small `StreamLanguage` mode for the AsciiDoc
 constructs that matter (headings, blocks, attributes, macros, `xref:`/`include::`).
 
+*Implementation* (milestone 2, 2026-11-28): `codemirror-asciidoc` turned out to be a CodeMirror 5
+mode built on Ace highlighting rules, not usable with CodeMirror 6. Antora Studio has its own
+`StreamLanguage` mode for headings, attribute entries, block attribute lines, block titles,
+delimited blocks (verbatim content inside listing, literal, passthrough and comment blocks), lists,
+admonition labels, directives, macros, xrefs, attribute references and inline formatting. `xref:`
+completion offers every page in the catalog with the shortest valid resource ID.
+
+*Hybrid editing* (2026-11-28, chosen over embedding `asciidoc-editor`): in editing mode the
+preview is rendered with Asciidoctor's `sourcemap` option, and a small tree processor marks every
+block from the page file with its source line (as a `studio-line-<n>` role). A click in the
+preview moves the editor cursor to that line, and moving the cursor scrolls the preview to the
+block. A double click on a paragraph without inline markup edits it in place. The new text
+replaces exactly that paragraph in the source, wrapped to its original width. The preview stays
+Antora's own rendering. Plain rendering, which the golden test checks, is unaffected.
+
+A true WYSIWYG editor could be built on ProseMirror/Tiptap, the way `@tiptap/markdown` does it for
+Markdown. No AsciiDoc integration exists (npm, 2026-11-28). It would need a source-preserving
+model in which unchanged blocks keep their exact source and unsupported constructs stay opaque.
+That is a separate decision, if wanted.
+
 *Consequences*: The source stays exactly as the author wrote it, and the preview is
 Antora-faithful. Authors who prefer WYSIWYG do not get it in the first version. A WYSIWYG mode can
 be added later as a second editor implementation behind the same document model, once a mature

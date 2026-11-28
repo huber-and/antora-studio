@@ -43,14 +43,17 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Serves the custom scheme `studio-site`. `studio-site://site/<publication URL>` renders a page on
   request through `render` and wraps it in a minimal document. Images and attachments come straight
   from the catalog. `studio-site://app/…` serves Antora Studio's own preview assets, the PlantUML
-  engine, the PlantUML standard library cache and PlantUML includes. Because the preview uses
+  engine and the PlantUML standard library cache. `studio-site://include` serves PlantUML includes,
+  from a host that may never provide scripts. Because the preview uses
   Antora's publication URLs, relative links and images resolve exactly as on the generated site.
 
-| `files` (milestone 2)
-| Reads and writes source files. Writes go to `file.src.abspath` of the catalog entry, so the
-  author always edits the real file in the working tree.
+| `workspace`
+| Reads and saves source files and holds unsaved drafts for the preview. A save writes to
+  `file.src.abspath` of the catalog entry, atomically and only inside a content source worktree
+  (symlinks resolved). It keeps line endings and BOM, then refreshes the page header and, if needed,
+  the navigation.
 
-| `watch` (milestone 2)
+| `workspace` (watcher)
 | Watches the content source roots with `chokidar`. Classifies a change as *page content* (update
   one catalog entry), *navigation* (rebuild the navigation) or *structure* (`antora.yml`, the
   playbook, added or removed files: reload the project).

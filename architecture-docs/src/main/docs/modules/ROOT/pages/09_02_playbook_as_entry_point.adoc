@@ -20,3 +20,11 @@ finds in a selected directory (`*playbook*.yml`) as a shortcut.
 the site build sees (quality goal 1). Repositories without any playbook cannot be opened directly.
 Generating a minimal in-memory playbook for a single `antora.yml` is a possible later addition.
 Playbooks with remote content sources are rejected with a clear message in the first version (R8).
+
+Antora resolves relative paths that do not start with `./`, such as a content source
+`url: ../`, against the *working directory*, not the playbook. Authors run `antora` from the
+playbook's directory (npm scripts), so Antora Studio opens a project as if from there: it changes
+its working directory to the playbook's directory. This was found when a test on a scratch copy
+read the original repository instead. Antora's `runtime.cache_dir`, which Antora creates even for
+local sources, is redirected to the application data directory so that opening a project
+creates no files in the repository.

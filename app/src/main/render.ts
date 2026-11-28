@@ -1,6 +1,7 @@
 import loadAsciiDoc from '@antora/asciidoc-loader'
 import type { Project } from './project'
 import { collect, type Problem } from './log'
+import { sourcemapExtension } from './sourcemap-extension'
 
 export type Rendered = { html: string; title?: string; problems: Problem[]; ms: number }
 
@@ -8,13 +9,20 @@ export type Rendered = { html: string; title?: string; problems: Problem[]; ms: 
  * Converts one page to embedded HTML against the project's catalog (ADR-4). `contents` is unsaved
  * editor text; the catalog entry itself stays untouched, a shallow copy carries the new text.
  */
-export function renderFile (project: Project, page: VirtualFile, contents?: string): Rendered {
+/**
+ * `sourceLines`: mark blocks with their source line for preview ↔ editor navigation (ADR-6). Off
+ * by default, so plain rendering stays byte-identical to Antora's.
+ */
+export function renderFile (project: Project, page: VirtualFile, contents?: string, sourceLines = false): Rendered {
   const file: VirtualFile =
     contents == null
       ? page
       : Object.assign(Object.create(Object.getPrototypeOf(page)), page, { contents: Buffer.from(contents) })
   const cv = project.catalog.getComponentVersion(page.src.component, page.src.version)
-  const config = cv?.asciidoc ?? project.siteAsciiDocConfig
+  const base = cv?.asciidoc ?? project.siteAsciiDocConfig
+  const config = sourceLines
+    ? { ...base, sourcemap: true, extensions: [...(base.extensions ?? []), sourcemapExtension] }
+    : base
   const start = performance.now()
   const { result, problems } = collect(() => {
     const doc = loadAsciiDoc(file, project.catalog, config)

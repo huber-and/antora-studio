@@ -33,12 +33,13 @@ publishing. Those are the expensive and side-effecting parts of a site build.
 . The preview script reports the loaded page to the renderer, which fetches the logged messages
   for the problems panel and highlights the page in the navigation tree. PlantUML placeholders are
   rendered, and their problems are added.
-. From milestone 2 on, `files` also returns the source for the editor.
+. With the editor open (*Edit*), `workspace` returns the page's source for the editor.
 
 == Edit with Live Preview
 
-. The author types. After a short pause (debounce, around 300 ms) the renderer sends the current
-  editor text to `render.renderPage(resourceId, contents)`.
+. The author types. After a short pause (debounce, around 300 ms) the renderer hands the current
+  editor text to `workspace` as a draft and reloads the preview frame, keeping its scroll position.
+  `site-protocol` renders the page with the draft instead of the file's contents.
 . `render` converts a *copy* of the catalog entry with the new contents. The catalog itself is
   unchanged until the file is saved.
 . The preview updates. If the page title changed, the navigation tree shows the new title only

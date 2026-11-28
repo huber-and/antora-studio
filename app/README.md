@@ -1,7 +1,8 @@
 # Antora Studio app
 
-Milestone 1: read-only viewer. Open a playbook, browse the navigation tree, see pages rendered live
-by Antora's own pipeline (no site build), PlantUML rendered locally, problems per page.
+Milestones 1 and 2: open a playbook, browse the navigation tree, see pages rendered live
+by Antora's own pipeline (no site build), PlantUML rendered locally, problems per page; edit pages and nav files with a live
+preview of unsaved text, save atomically, follow changes on disk.
 
 ```bash
 npm install
@@ -14,7 +15,7 @@ npm run typecheck
 Smoke mode (headless end-to-end check, writes a screenshot, prints page info as JSON):
 
 ```bash
-npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref]
+npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>]
 ```
 
 Layout: `src/main` (Antora pipeline, `studio-site` protocol, IPC), `src/preload` (typed

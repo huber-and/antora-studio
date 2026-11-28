@@ -3,6 +3,8 @@ import aggregateContent from '@antora/content-aggregator'
 import classifyContent from '@antora/content-classifier'
 import buildNavigation from '@antora/navigation-builder'
 import loadAsciiDoc from '@antora/asciidoc-loader'
+import { dirname, join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
 import type { ComponentVersionModel, NavNode, ProjectModel, Problem } from '../shared/api'
 import { plantumlExtension } from './plantuml-extension'
 
@@ -24,6 +26,11 @@ export type Project = {
 export type OpenOptions = {
   /** Extra `name=value` attributes, applied like the antora CLI's --attribute. */
   attributes?: string[]
+  /**
+   * Antora's cache directory. Overrides the playbook's runtime.cache_dir, which Antora creates
+   * even for local sources: opening a project must not create files in the author's repository.
+   */
+  cacheDir?: string
   /** Register Antora Studio's local PlantUML extension (ADR-9). Default true. */
   localPlantUml?: boolean
 }
@@ -33,7 +40,12 @@ export async function openProject (playbookPath: string, opts: OpenOptions = {})
   const t = (name: string, start: number) => (timings[name] = Math.round(performance.now() - start))
 
   let s = performance.now()
-  const args = ['--playbook', playbookPath]
+  // Antora resolves relative paths that do not start with ./ (e.g. a content source `url: ../`)
+  // against the working directory, not the playbook. Authors run `antora` from the playbook's
+  // directory (npm scripts), so the project is opened as if from there.
+  playbookPath = resolve(playbookPath)
+  process.chdir(dirname(playbookPath))
+  const args = ['--playbook', playbookPath, '--cache-dir', opts.cacheDir ?? join(tmpdir(), 'antora-studio-cache')]
   for (const a of opts.attributes ?? []) args.push('--attribute', a)
   const playbook = buildPlaybook(args, process.env)
   rejectRemoteSources(playbook)
@@ -77,28 +89,39 @@ export async function openProject (playbookPath: string, opts: OpenOptions = {})
  * nav items without link text their titles.
  */
 function loadHeaders (catalog: ContentCatalog, siteAsciiDocConfig: AsciiDocConfig): void {
-  const headerOverrides = { extensions: [], headerOnly: true }
-  const configs = new Map<string, AsciiDocConfig>()
-  for (const { name, versions } of catalog.getComponents()) {
-    for (const cv of versions) {
-      configs.set(`${cv.version}@${name}`, Object.assign({}, cv.asciidoc ?? siteAsciiDocConfig, headerOverrides))
-    }
-  }
-  const fallback = Object.assign({}, siteAsciiDocConfig, headerOverrides)
   for (const page of catalog.getPages((p) => p.out && p.mediaType === 'text/asciidoc')) {
-    const config = configs.get(`${page.src.version}@${page.src.component}`) ?? fallback
-    const asciidoc = (page.asciidoc = loadAsciiDoc.extractAsciiDocMetadata(loadAsciiDoc(page, catalog, config)))
-    Object.defineProperty(page, 'title', {
-      configurable: true,
-      get () {
-        return this.asciidoc.doctitle
-      },
-    })
-    const aliases = asciidoc.attributes['page-aliases']
-    if (aliases) {
-      for (const spec of aliases.split(',')) if (spec.trim()) catalog.registerPageAlias(spec.trim(), page)
-    }
+    loadPageHeader(catalog, siteAsciiDocConfig, page)
   }
+}
+
+/** Header-only load of one page: title, navigation title, attributes, page aliases (ADR-8). */
+export function loadPageHeader (catalog: ContentCatalog, siteAsciiDocConfig: AsciiDocConfig, page: VirtualFile): PageAsciiDoc {
+  const cv = catalog.getComponentVersion(page.src.component, page.src.version)
+  const config = Object.assign({}, cv?.asciidoc ?? siteAsciiDocConfig, { extensions: [], headerOnly: true })
+  const asciidoc = (page.asciidoc = loadAsciiDoc.extractAsciiDocMetadata(loadAsciiDoc(page, catalog, config)))
+  Object.defineProperty(page, 'title', {
+    configurable: true,
+    get () {
+      return this.asciidoc.doctitle
+    },
+  })
+  const aliases = asciidoc.attributes['page-aliases']
+  if (aliases) {
+    for (const spec of aliases.split(',')) if (spec.trim()) catalog.registerPageAlias(spec.trim(), page)
+  }
+  return asciidoc
+}
+
+/** Rebuilds the navigation after a page title or a nav file changed. */
+export function rebuildNavigation (project: Project): void {
+  project.navigation = buildNavigation(project.catalog, project.siteAsciiDocConfig)
+}
+
+/** Catalog files by absolute path in the worktree: what the editor and the watcher address. */
+export function filesByPath (project: Project): Map<string, VirtualFile> {
+  const map = new Map<string, VirtualFile>()
+  for (const f of project.catalog.getFiles()) if (f.src.abspath) map.set(f.src.abspath, f)
+  return map
 }
 
 /** Remote sources are out of scope for the first version (R8, ADR-2). */
@@ -118,6 +141,11 @@ export function projectModel (project: Project, playbookPath: string, problems: 
       version: cv.version,
       displayVersion: cv.displayVersion ?? cv.version,
       startUrl: cv.url,
+      navFiles: project.catalog
+        .findBy({ component: name, version: cv.version, family: 'nav' })
+        .sort((a, b) => ((a as any).nav?.index ?? 0) - ((b as any).nav?.index ?? 0))
+        .filter((f) => f.src.abspath)
+        .map((f) => ({ path: f.src.abspath!, label: `${f.src.module}/${f.src.relative}` })),
       tree: simplify(project.navigation.getNavigation(name, cv.version) ?? []),
     }))
   )

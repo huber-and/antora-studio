@@ -53,6 +53,25 @@ select { width: 100%; background: var(--bg); border: 1px solid var(--line); bord
 .toggle-spacer { display: inline-block; width: 1.1rem; }
 
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+button.pressed { background: var(--active-bg); border-color: var(--accent); color: var(--accent); }
+.workspace { flex: 1; display: flex; min-height: 0; }
+.workspace.split > .editor-pane, .workspace.split > .preview-pane { flex: 1 1 50%; }
+.editor-pane { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); }
+.preview-pane { flex: 1; display: flex; min-width: 0; }
+.editor { flex: 1; min-height: 0; overflow: hidden; }
+.editor .cm-editor { height: 100%; }
+.doc-bar { display: flex; align-items: center; background: var(--panel); border-bottom: 1px solid var(--line); }
+.doc-tabs { display: flex; overflow-x: auto; flex: 1; min-width: 0; }
+.doc-actions { display: flex; gap: 0.3rem; padding: 0 0.4rem; }
+.doc-tab { display: flex; align-items: center; border-right: 1px solid var(--line); }
+.doc-tab.active { background: var(--bg); }
+.doc-tab button { border: none; background: none; border-radius: 0; padding: 0.35rem 0.5rem; white-space: nowrap; }
+.doc-tab-close { color: var(--muted); }
+.doc-tab .dirty { color: var(--accent); }
+.nav-files { border-top: 1px solid var(--line); padding: 0.25rem 0.75rem 0.5rem; display: grid; gap: 0.15rem; }
+.nav-files .nav-heading { padding-left: 0; }
+.nav-files a { color: var(--text); text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.nav-files a:hover { color: var(--accent); }
 .preview { flex: 1; border: 0; width: 100%; background: Canvas; }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); }
 

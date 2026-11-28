@@ -21,6 +21,7 @@ export type ComponentVersionModel = {
   version: string
   displayVersion: string
   startUrl?: string
+  navFiles: Array<{ path: string; label: string }>
   tree: NavNode[]
 }
 
@@ -37,6 +38,18 @@ export type ProjectModel = {
 
 export type PageInfo = { url: string; title?: string; problems: Problem[]; renderMs: number; path?: string }
 
+export type SourceFile = {
+  path: string
+  /** Text with line endings normalised to \n; the original style is restored on save. */
+  contents: string
+  kind: 'page' | 'nav' | 'partial' | 'example' | 'other'
+  /** Publication URL, for pages. */
+  url?: string
+  label: string
+}
+
+export type PageEntry = { component: string; version: string; module: string; relative: string; title?: string }
+
 export interface StudioApi {
   /** Opens a playbook. Without a path, asks with a file dialog. Resolves to null when cancelled. */
   openProject (playbookPath?: string): Promise<ProjectModel | null>
@@ -45,6 +58,20 @@ export interface StudioApi {
   /** Problems and metadata of the page last rendered for this publication URL. */
   pageInfo (url: string): Promise<PageInfo | null>
   openExternal (href: string): Promise<void>
+  readSource (path: string): Promise<SourceFile>
+  /** Saves atomically inside the project. Resolves to the updated project model. */
+  saveSource (path: string, contents: string): Promise<ProjectModel | null>
+  /** Unsaved editor text the preview renders instead of the file (null clears it). */
+  setDraft (path: string, contents: string | null): Promise<void>
+  /** All pages, for xref completion. */
+  pages (): Promise<PageEntry[]>
+  /** Tells the main process whether there are unsaved changes (asked on quit). */
+  setDirty (dirty: boolean): void
+  onProjectUpdated (cb: (model: ProjectModel) => void): () => void
+  onFileChanged (cb: (path: string) => void): () => void
+  /** Main asks the UI to save everything before quitting; reply with quitAfterSave(). */
+  onSaveAllRequest (cb: () => void): () => void
+  quitAfterSave (ok: boolean): void
   /** Smoke mode only: tells the main process the preview has finished rendering. */
   smokeReady (url: string): void
   /** Smoke mode only: page the renderer should open first, if any. */

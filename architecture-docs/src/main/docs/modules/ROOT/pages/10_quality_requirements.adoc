@@ -116,6 +116,19 @@ output.
 ¹ Except the markup of an issue-key generator extension, which is not run by design
 (xref:09_07_extension_handling.adoc[ADR-7]).
 
+Milestone 2 adds automated checks for editing. They always run on a scratch copy of this
+documentation, never on a real working tree:
+
+* S1: opening and reading a project writes nothing. This test found that Antora creates
+  `runtime.cache_dir` (`./target/cache`) even for local sources. It is now redirected to the
+  application data directory.
+* S2: a save changes exactly the edited file, keeps CRLF line endings and a BOM, and leaves no
+  temporary file.
+* W2: the watcher applies an external change to the catalog and ignores the echo of its own save.
+* End to end (smoke mode, `--smoke-edit`): unsaved text appears in the preview, the save reaches
+  the disk, and the unsaved-changes state clears.
+
 F1–F4 and P1 hold for the Antora part. P2 has headroom: the slowest page converts in well under
 a second, and typical pages take a few milliseconds. F2 was covered implicitly, because both
-projects use partials and images. The UI-related scenarios (W1–W3, X1–X2) remain open.
+projects use partials and images. W1 (quit dialog) and W3 (atomic save by rename) are implemented but not covered by an automated
+test. X1–X2 remain open until packaging (milestone 3).

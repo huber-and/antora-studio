@@ -1,15 +1,24 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MutableRefObject } from 'react'
 import type { Problem } from '../../../shared/api'
 
 export type PreviewEvent =
   | { type: 'loaded'; url: string; title?: string }
   | { type: 'rendered'; url: string; diagrams: number; problems?: Problem[] }
   | { type: 'external'; href: string }
+  | { type: 'scroll'; y: number }
+  | { type: 'source'; line: number }
+  | { type: 'replace-paragraph'; line: number; text: string }
 
 type Props = {
   src: string
   /** Changes when the app (not a link inside the frame) asks for a page. */
   reloadToken: number
+  /** Scroll position to restore after a reload, e.g. while the author types. */
+  scrollY: MutableRefObject<number>
+  /** Ask the page to mark blocks with source lines (editing mode). */
+  sourceLines: boolean
+  /** Bring the block for this source line into view; `n` changes per request. */
+  reveal?: { line: number; n: number }
   onEvent (ev: PreviewEvent): void
 }
 
@@ -18,14 +27,21 @@ type Props = {
  * itself, so `src` is only pushed when the app asks for a page (reloadToken), not on every
  * navigation the frame reports back.
  */
-export function Preview ({ src, reloadToken, onEvent }: Props) {
+export function Preview ({ src, reloadToken, scrollY, sourceLines, reveal, onEvent }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
   const latestSrc = useRef(src)
   latestSrc.current = src
 
   useEffect(() => {
-    if (frame.current) frame.current.src = latestSrc.current
-  }, [reloadToken])
+    // The query is ignored by the site handler; it forces a reload and carries the scroll position.
+    if (frame.current) {
+      frame.current.src = `${latestSrc.current}?r=${reloadToken}&y=${Math.round(scrollY.current)}${sourceLines ? '&lines=1' : ''}`
+    }
+  }, [reloadToken, scrollY, sourceLines])
+
+  useEffect(() => {
+    if (reveal) frame.current?.contentWindow?.postMessage({ type: 'reveal', line: reveal.line }, '*')
+  }, [reveal])
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

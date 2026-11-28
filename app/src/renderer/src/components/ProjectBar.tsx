@@ -4,12 +4,14 @@ type Props = {
   project: ProjectModel | null
   busy: boolean
   cvKey: string
+  editing: boolean
   onOpen (): void
+  onToggleEditing (): void
   onReload (): void
   onSelectCv (key: string): void
 }
 
-export function ProjectBar ({ project, busy, cvKey, onOpen, onReload, onSelectCv }: Props) {
+export function ProjectBar ({ project, busy, cvKey, editing, onOpen, onReload, onToggleEditing, onSelectCv }: Props) {
   return (
     <header className="project-bar">
       <div className="project-title" title={project?.playbook}>
@@ -22,6 +24,11 @@ export function ProjectBar ({ project, busy, cvKey, onOpen, onReload, onSelectCv
         {project && (
           <button onClick={onReload} disabled={busy} title="Reload the playbook and all content">
             Reload
+          </button>
+        )}
+        {project && (
+          <button className={editing ? 'pressed' : ''} aria-pressed={editing} onClick={onToggleEditing} title="Show the source editor next to the preview">
+            Edit
           </button>
         )}
       </div>

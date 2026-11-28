@@ -54,6 +54,8 @@ const MIME: Record<string, string> = {
 
 export type SiteServerOptions = {
   getProject (): Project | null
+  /** Unsaved editor text for a file, rendered instead of the file's contents. */
+  getDraft? (abspath: string): string | undefined
   previewAssetsDir: string
   stdlibCacheDir: string
   onRequest? (url: string, status: number): void
@@ -92,7 +94,8 @@ export function createSiteHandler (opts: SiteServerOptions) {
     const file = lookup(project, path)
     if (!file) return text(404, `not in the content catalog: ${path}`)
     if (file.src.family === 'page' && (file.mediaType === 'text/asciidoc' || file.src.relative.endsWith('.adoc'))) {
-      const out = renderFile(project, file)
+      const draft = file.src.abspath ? opts.getDraft?.(file.src.abspath) : undefined
+      const out = renderFile(project, file, draft, url.searchParams.get('lines') === '1')
       const pubUrl = file.pub!.url
       pageInfos.set(pubUrl, { url: pubUrl, title: out.title, problems: out.problems, renderMs: out.ms, path: file.src.abspath })
       return new Response(pageDocument(out.title, out.html, file), {
