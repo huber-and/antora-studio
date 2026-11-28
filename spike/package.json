@@ -1,0 +1,29 @@
+{
+  "name": "antora-studio-spike",
+  "private": true,
+  "description": "Headless spike: validates ADR-2/3/8/9 before any UI work",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "nav": "tsx src/cli.ts nav",
+    "render": "tsx src/cli.ts render",
+    "golden": "tsx src/golden.ts",
+    "edit": "tsx src/edit-smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@antora/asciidoc-loader": "3.2.3",
+    "@antora/content-aggregator": "3.2.3",
+    "@antora/content-classifier": "3.2.3",
+    "@antora/logger": "3.2.3",
+    "@antora/navigation-builder": "3.2.3",
+    "@antora/playbook-builder": "3.2.3",
+    "@plantuml/core": "1.2026.10"
+  },
+  "devDependencies": {
+    "@antora/site-generator": "3.2.3",
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

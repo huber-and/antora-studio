@@ -17,6 +17,11 @@ list pages without link text.
 the first pass of the document converter, then builds the navigation. Full conversion happens per
 page, only when the page is shown, and is repeated on every edit.
 
+*Validation* (headless spike, 2026-11-28): the navigation built this way is identical to Antora's
+for all component versions of this documentation, project A (106 pages) and project B
+(202 pages from four local repositories). Opening takes 24, 85 and 154 ms, against 1.1, 2.5 and
+7.1 s for Antora's own pipeline up to `navigationBuilt`. Details in `spike/README.md`.
+
 *Consequences*: Navigation titles and aliases are correct immediately. Opening a project costs one
 header parse per page, far less than a site build (quality goal 4). Since the header-only pass is
 mirrored rather than called (the document converter does both passes in one function), changes to

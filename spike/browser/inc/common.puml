@@ -1,0 +1,6 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+!procedure $box($n)
+rectangle $n
+!endprocedure
+@enduml

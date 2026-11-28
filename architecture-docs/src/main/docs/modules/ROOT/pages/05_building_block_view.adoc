@@ -77,7 +77,8 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Preview
 | Shows the HTML from `render` in a sandboxed view with a neutral stylesheet. A click on an xref
   opens the target page. Scroll position follows the editor where possible. PlantUML placeholders
-  are rendered to SVG by `@plantuml/core` in a Web Worker, cached by source hash.
+  are rendered to SVG by `@plantuml/core` in a hidden, sandboxed frame (the engine needs a DOM),
+  cached by source hash.
 
 | Problems panel
 | Lists the messages Asciidoctor and Antora logged for the open page (for example unresolved

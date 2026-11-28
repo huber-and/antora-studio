@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PlantUML smoke (ADR-9)</title>
+<!-- ADR-9 smoke test in Chromium, the engine's real environment in Electron. Results go to #log and window.__results. -->
+<script src="../node_modules/@plantuml/core/viz-global.js"></script>
+<script>
+  // Stand-in for Antora Studio's loader: local includes come from the project, URL includes are
+  // fetched. Logged so we see how C4-PlantUML's URL includes arrive.
+  window.__includes = []
+  // Standard library (C4, AWS, ...) is not bundled in @plantuml/core; it is fetched lazily per library.
+  // Antora Studio would ship the bundles it needs and point this at the application's own assets.
+  window.PLANTUML_STDLIB_BASE = 'https://plantuml.github.io/plantuml/js-plantuml/'
+  window.PLANTUML_FILE_LOADER = function (path, from, ok, err) {
+    window.__includes.push(path + ' (from ' + from + ')')
+    var url = /^https?:/.test(path) ? path : from && /^https?:/.test(from) ? new URL(path, from).href : null
+    // Local include: resolved against the including file, like Antora Studio would against the
+    // page's examples/partials directory. Here: relative to this test page.
+    if (!url) url = new URL(path, from && !/^\[/.test(from) ? new URL(from, location.href) : location.href).href
+    fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text() })
+      .then(function (t) { ok(url, t) }, function (e) { err(String(e)) })
+  }
+</script>
+<pre id="log"></pre>
+<script type="module">
+  import { renderToString } from '../node_modules/@plantuml/core/plantuml.js'
+  const log = (s) => (document.getElementById('log').textContent += s + '\n')
+  const render = (src) => new Promise((resolve) => {
+    const t = performance.now()
+    renderToString(src.split('\n'),
+      (svg) => resolve({ svg, ms: Math.round(performance.now() - t) }),
+      (error) => resolve({ error, ms: Math.round(performance.now() - t) }))
+  })
+  const cases = [
+    ['sequence', '@startuml\nAlice -> Bob : hello\nBob --> Alice : ok\n@enduml'],
+    ['class (Graphviz layout)', '@startuml\nclass Project\nclass ContentCatalog\nProject --> ContentCatalog\nProject --> NavigationCatalog\n@enduml'],
+    ['component', '@startuml\n[Main] --> [Renderer] : IPC\n[Main] --> [Antora]\n@enduml'],
+    ['sequence again (warm)', '@startuml\nA -> B : x\n@enduml'],
+    ['C4 via URL include (as written)', await (await fetch('c4-sample.puml')).text()],
+    ['C4 via stdlib include (same diagram, URL include rewritten)', (await (await fetch('c4-sample.puml')).text())
+      .replace(/^!include https:\/\/raw\.githubusercontent\.com\/plantuml-stdlib\/C4-PlantUML\/[^/]+\/(C4_\w+)\.puml$/m, '!include <C4/$1>')],
+    ['local !include via PLANTUML_FILE_LOADER', '@startuml\n!include inc/common.puml\n$box("Antora Studio")\n@enduml'],
+  ]
+  const results = []
+  for (const [name, src] of cases) {
+    const r = await render(src)
+    // Errors are rendered as an SVG too, so a returned SVG alone is not success.
+    const ok = !!r.svg && r.svg.includes('<svg') && !/cannot include|Syntax Error|An error has occured/i.test(r.svg)
+    results.push({ name, ok, ms: r.ms, bytes: r.svg?.length, error: r.error })
+    log(`${ok ? 'OK  ' : 'FAIL'} ${name}: ${ok ? r.svg.length + ' bytes' : r.error} in ${r.ms} ms`)
+    if (name.startsWith('C4')) document.body.insertAdjacentHTML('beforeend', '<h3>' + name + '</h3>' + r.svg)
+  }
+  log('includes: ' + JSON.stringify(window.__includes, null, 1))
+  window.__results = results
+</script>

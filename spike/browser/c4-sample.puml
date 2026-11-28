@@ -1,0 +1,16 @@
+@startuml system_context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title System Context — Antora Studio
+
+Person(author, "Documentation author", "Writes arc42 chapters in AsciiDoc.")
+System(studio, "Antora Studio", "Desktop app: navigation, live preview, editing.")
+System_Ext(repo, "Documentation repository", "Playbooks, antora.yml, pages, nav files.")
+System_Ext(kroki, "Kroki server", "Renders non-PlantUML diagrams.")
+
+Rel(author, studio, "Navigates, reads, edits")
+Rel(studio, repo, "Reads, writes saved files")
+Rel(studio, kroki, "Diagram sources", "HTTPS, optional")
+@enduml

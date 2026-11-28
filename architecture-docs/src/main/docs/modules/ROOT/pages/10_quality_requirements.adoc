@@ -97,3 +97,25 @@ can be tested.
 The scenarios F1–F3 and S1 are the basis for automated tests: a golden comparison between the
 navigation and selected pages built by `antora` and the same data produced by Antora Studio's
 main process.
+
+== Measured in the Headless Spike
+
+The spike (`spike/`, 2026-11-28, Antora 3.2.3) runs Antora's own generator up to
+`navigationBuilt` and compares navigation, every converted page and every warning with its own
+output.
+
+[options="header",cols="2,1,1,1,1,1"]
+|===
+| Project | Pages | Navigation and pages identical | Warnings identical | Open (P1) | Render avg / max
+
+| This documentation | 22 | yes | yes (0) | 24 ms | 2 / 5 ms
+| project A architecture | 106 | yes ¹ | yes (34) | 85 ms | 11 / 27 ms
+| project B architecture, 4 local repositories | 202 | yes ¹ | yes (213) | 154 ms | 20 / 615 ms
+|===
+
+¹ Except the markup of an issue-key generator extension, which is not run by design
+(xref:09_07_extension_handling.adoc[ADR-7]).
+
+F1–F4 and P1 hold for the Antora part. P2 has headroom: the slowest page converts in well under
+a second, and typical pages take a few milliseconds. F2 was covered implicitly, because both
+projects use partials and images. The UI-related scenarios (W1–W3, X1–X2) remain open.

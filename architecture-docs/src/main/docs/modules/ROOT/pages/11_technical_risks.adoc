@@ -36,6 +36,12 @@ ifndef::imagesdir[:imagesdir: ../images]
 | PlantUML is rendered locally (ADR-9). For the remaining diagram types the target server is
   visible and can be overridden or disabled (see xref:08_concepts.adoc[]).
 
+| *PlantUML includes.* The JavaScript engine does not pass URL includes to the file loader.
+  Existing diagrams include C4-PlantUML by URL, and other URLs may appear too.
+| medium
+| Rewrite known C4-PlantUML URLs to `<C4/…>` and ship those standard library bundles (verified in
+  the spike). Report other URL includes as problems. Optionally fall back to Kroki per diagram.
+
 | *PlantUML divergence.* The bundled `@plantuml/core` may be a different PlantUML version than the
   Kroki server used by the site build. The TeaVM build is also younger than the Java distribution.
 | low
