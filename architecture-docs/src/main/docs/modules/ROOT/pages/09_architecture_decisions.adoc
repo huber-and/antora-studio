@@ -15,3 +15,4 @@ single decision can be read and linked on its own.
 * xref:09_07_extension_handling.adoc[ADR-7: Load Asciidoctor extensions, skip generator extensions]
 * xref:09_08_header_only_catalog.adoc[ADR-8: Header-only loading for all pages, full conversion on demand]
 * xref:09_09_local_plantuml.adoc[ADR-9: Render PlantUML locally with @plantuml/core]
+* xref:09_10_react.adoc[ADR-10: React for the renderer UI]

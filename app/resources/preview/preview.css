@@ -1,0 +1,68 @@
+/* Neutral stylesheet for the page preview. Not Antora's UI bundle (out of scope, chapter 3), but
+   close to Antora's default UI for the constructs arc42 pages use. */
+:root {
+  --text: #222;
+  --muted: #5f6b7a;
+  --line: #e1e4e8;
+  --link: #1565c0;
+  --code-bg: #f6f8fa;
+  --note: #217ee7;
+  --tip: #41af46;
+  --important: #e40046;
+  --warning: #f70;
+  --caution: #a0439c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e6e6e6;
+    --muted: #9aa4b2;
+    --line: #333a44;
+    --link: #6cb6ff;
+    --code-bg: #1d2127;
+  }
+}
+html { background: Canvas; }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+main.doc { max-width: 52rem; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+h1.page { font-size: 2rem; line-height: 1.25; margin: 0.5rem 0 1.5rem; }
+h2, h3, h4, h5, h6 { line-height: 1.3; margin: 2rem 0 0.75rem; }
+.sect1 + .sect1 { border-top: 1px solid var(--line); margin-top: 2rem; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a.unresolved, .unresolved { color: var(--important); text-decoration: underline dotted; }
+p, .paragraph, .ulist, .olist, .dlist { margin: 0.75rem 0; }
+code { background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
+pre, .listingblock pre, .literalblock pre {
+  background: var(--code-bg); padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; font-size: 0.875rem; line-height: 1.45;
+}
+pre code { background: none; padding: 0; }
+.title { font-style: italic; color: var(--muted); margin: 0.5rem 0 0.25rem; }
+table.tableblock { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+table.tableblock th, table.tableblock td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; vertical-align: top; text-align: left; }
+table.tableblock thead th { background: var(--code-bg); }
+table.tableblock p { margin: 0; }
+caption.title { text-align: left; caption-side: top; }
+.imageblock { margin: 1rem 0; }
+.imageblock img, .imageblock svg { max-width: 100%; height: auto; }
+.admonitionblock { margin: 1rem 0; }
+.admonitionblock > table { width: 100%; border-collapse: collapse; }
+.admonitionblock td.icon { width: 6rem; vertical-align: top; padding: 0.6rem; }
+.admonitionblock td.icon .title { font-style: normal; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+.admonitionblock td.content { border-left: 4px solid var(--line); padding: 0.4rem 1rem; }
+.admonitionblock.note td.content { border-color: var(--note); }
+.admonitionblock.tip td.content { border-color: var(--tip); }
+.admonitionblock.important td.content { border-color: var(--important); }
+.admonitionblock.warning td.content { border-color: var(--warning); }
+.admonitionblock.caution td.content { border-color: var(--caution); }
+.lead, .paragraph.lead > p { font-size: 1.15rem; }
+.studio-plantuml-pending { color: var(--muted); font-style: italic; }
+.studio-plantuml-error .content { outline: 2px solid var(--important); outline-offset: 4px; }
+/* @asciidoctor/tabs */
+.tabs .tablist ul { list-style: none; display: flex; gap: 0.25rem; padding: 0; margin: 0; border-bottom: 1px solid var(--line); }
+.tabs .tablist li { padding: 0.3rem 0.75rem; }
+.tabs .tablist li.is-selected { border-bottom: 2px solid var(--link); }

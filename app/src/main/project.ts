@@ -1,0 +1,159 @@
+import buildPlaybook from '@antora/playbook-builder'
+import aggregateContent from '@antora/content-aggregator'
+import classifyContent from '@antora/content-classifier'
+import buildNavigation from '@antora/navigation-builder'
+import loadAsciiDoc from '@antora/asciidoc-loader'
+import type { ComponentVersionModel, NavNode, ProjectModel, Problem } from '../shared/api'
+import { plantumlExtension } from './plantuml-extension'
+
+/**
+ * An opened Antora project: Antora's own models, held in memory. Nothing is written to disk.
+ * Mirrors @antora/site-generator's generateSite() up to navigationBuilt (ADR-3), minus UI loading,
+ * full document conversion, page composition and publishing.
+ */
+export type Project = {
+  playbook: Playbook
+  siteAsciiDocConfig: AsciiDocConfig
+  catalog: ContentCatalog
+  navigation: NavigationCatalog
+  /** Publication URL → file, for everything Antora would publish (pages, images, attachments). */
+  filesByUrl: Map<string, VirtualFile>
+  timings: Record<string, number>
+}
+
+export type OpenOptions = {
+  /** Extra `name=value` attributes, applied like the antora CLI's --attribute. */
+  attributes?: string[]
+  /** Register Antora Studio's local PlantUML extension (ADR-9). Default true. */
+  localPlantUml?: boolean
+}
+
+export async function openProject (playbookPath: string, opts: OpenOptions = {}): Promise<Project> {
+  const timings: Record<string, number> = {}
+  const t = (name: string, start: number) => (timings[name] = Math.round(performance.now() - start))
+
+  let s = performance.now()
+  const args = ['--playbook', playbookPath]
+  for (const a of opts.attributes ?? []) args.push('--attribute', a)
+  const playbook = buildPlaybook(args, process.env)
+  rejectRemoteSources(playbook)
+  const siteAsciiDocConfig = loadAsciiDoc.resolveAsciiDocConfig(playbook)
+  t('playbook', s)
+
+  s = performance.now()
+  const aggregate = await aggregateContent(playbook)
+  t('aggregate', s)
+
+  s = performance.now()
+  const catalog = classifyContent(playbook, aggregate, siteAsciiDocConfig)
+  t('classify', s)
+
+  // Registered after the playbook's extensions, so its `plantuml` block wins over asciidoctor-kroki's.
+  if (opts.localPlantUml !== false) {
+    const add = (config: AsciiDocConfig) => ({ ...config, extensions: [...(config.extensions ?? []), plantumlExtension] })
+    Object.assign(siteAsciiDocConfig, add(siteAsciiDocConfig))
+    for (const { versions } of catalog.getComponents()) {
+      for (const cv of versions) if (cv.asciidoc) cv.asciidoc = add(cv.asciidoc)
+    }
+  }
+
+  s = performance.now()
+  loadHeaders(catalog, siteAsciiDocConfig)
+  t('headers', s)
+
+  s = performance.now()
+  const navigation = buildNavigation(catalog, siteAsciiDocConfig)
+  t('navigation', s)
+
+  const filesByUrl = new Map<string, VirtualFile>()
+  for (const file of catalog.getFiles((f) => f.out && f.pub)) filesByUrl.set(file.pub!.url, file)
+
+  return { playbook, siteAsciiDocConfig, catalog, navigation, filesByUrl, timings }
+}
+
+/**
+ * The first pass of @antora/document-converter's convertDocuments(), mirrored (ADR-8): load every
+ * publishable page header-only, store its metadata, register page aliases. This is what gives
+ * nav items without link text their titles.
+ */
+function loadHeaders (catalog: ContentCatalog, siteAsciiDocConfig: AsciiDocConfig): void {
+  const headerOverrides = { extensions: [], headerOnly: true }
+  const configs = new Map<string, AsciiDocConfig>()
+  for (const { name, versions } of catalog.getComponents()) {
+    for (const cv of versions) {
+      configs.set(`${cv.version}@${name}`, Object.assign({}, cv.asciidoc ?? siteAsciiDocConfig, headerOverrides))
+    }
+  }
+  const fallback = Object.assign({}, siteAsciiDocConfig, headerOverrides)
+  for (const page of catalog.getPages((p) => p.out && p.mediaType === 'text/asciidoc')) {
+    const config = configs.get(`${page.src.version}@${page.src.component}`) ?? fallback
+    const asciidoc = (page.asciidoc = loadAsciiDoc.extractAsciiDocMetadata(loadAsciiDoc(page, catalog, config)))
+    Object.defineProperty(page, 'title', {
+      configurable: true,
+      get () {
+        return this.asciidoc.doctitle
+      },
+    })
+    const aliases = asciidoc.attributes['page-aliases']
+    if (aliases) {
+      for (const spec of aliases.split(',')) if (spec.trim()) catalog.registerPageAlias(spec.trim(), page)
+    }
+  }
+}
+
+/** Remote sources are out of scope for the first version (R8, ADR-2). */
+function rejectRemoteSources (playbook: Playbook): void {
+  const remote = playbook.content.sources.filter((src) => /^(https?|git|ssh):|^[^/.~][^:]*@[^:]+:/.test(src.url))
+  if (remote.length) {
+    throw new Error(`Remote content sources are not supported yet: ${remote.map((r) => r.url).join(', ')}`)
+  }
+}
+
+/** Serialisable summary of the project for the renderer. */
+export function projectModel (project: Project, playbookPath: string, problems: Problem[]): ProjectModel {
+  const componentVersions: ComponentVersionModel[] = project.catalog.getComponents().flatMap(({ name, title, versions }) =>
+    versions.map((cv) => ({
+      component: name,
+      title: cv.title ?? title,
+      version: cv.version,
+      displayVersion: cv.displayVersion ?? cv.version,
+      startUrl: cv.url,
+      tree: simplify(project.navigation.getNavigation(name, cv.version) ?? []),
+    }))
+  )
+  const siteStart = project.catalog.getSiteStartPage?.()
+  return {
+    playbook: playbookPath,
+    siteTitle: project.playbook.site.title,
+    startUrl: siteStart?.pub?.url ?? componentVersions[0]?.startUrl,
+    componentVersions,
+    skippedGeneratorExtensions: (project.playbook.antora?.extensions ?? []).map((e) => (typeof e === 'string' ? e : e.require)),
+    problems,
+    timings: project.timings,
+  }
+}
+
+export function simplify (items: NavItem[]): NavNode[] {
+  return items.map((it) => {
+    const node: NavNode = {}
+    if (it.content) node.title = decodeEntities(stripTags(it.content))
+    if (it.url) node.url = it.url
+    if (it.urlType) node.type = it.urlType
+    if (it.items?.length) node.items = simplify(it.items)
+    return node
+  })
+}
+
+function stripTags (s: string): string {
+  return s.replace(/<[^>]+>/g, '')
+}
+
+export function decodeEntities (s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+}

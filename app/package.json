@@ -1,0 +1,39 @@
+{
+  "name": "antora-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop application for reading and editing Antora documentation projects",
+  "license": "Apache-2.0",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "smoke": "electron-vite build && electron . --smoke"
+  },
+  "dependencies": {
+    "@antora/asciidoc-loader": "3.2.3",
+    "@antora/content-aggregator": "3.2.3",
+    "@antora/content-classifier": "3.2.3",
+    "@antora/logger": "3.2.3",
+    "@antora/navigation-builder": "3.2.3",
+    "@antora/playbook-builder": "3.2.3",
+    "@plantuml/core": "1.2026.10"
+  },
+  "devDependencies": {
+    "@antora/site-generator": "3.2.3",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.5.0",
+    "electron-vite": "6.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

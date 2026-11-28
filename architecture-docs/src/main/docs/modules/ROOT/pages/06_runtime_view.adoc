@@ -24,12 +24,16 @@ publishing. Those are the expensive and side-effecting parts of a site build.
 
 == Open and Render a Page
 
-. The author clicks a navigation item. The renderer asks for the source by resource ID.
-. `files` returns the file contents. The editor shows them.
-. `render.renderPage(resourceId)` calls `loadAsciiDoc(file, contentCatalog, componentAsciiDocConfig)`
-  and converts the document to embedded HTML. Includes, xrefs and images resolve against the
-  catalog.
-. The preview shows the HTML. Logged messages go to the problems panel.
+. The author clicks a navigation item. The renderer points the preview frame at
+  `studio-site://site/<publication URL>`.
+. `site-protocol` looks the URL up in the catalog and calls `render`, which runs
+  `loadAsciiDoc(file, contentCatalog, componentAsciiDocConfig)` and converts the document to
+  embedded HTML. Includes, xrefs and images resolve against the catalog. Images and attachments
+  are then requested by the frame under their publication URLs and served from the catalog.
+. The preview script reports the loaded page to the renderer, which fetches the logged messages
+  for the problems panel and highlights the page in the navigation tree. PlantUML placeholders are
+  rendered, and their problems are added.
+. From milestone 2 on, `files` also returns the source for the editor.
 
 == Edit with Live Preview
 

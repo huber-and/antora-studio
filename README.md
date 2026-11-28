@@ -4,7 +4,7 @@ A cross-platform desktop application for reading and editing [Antora](https://an
 documentation projects. It opens an Antora playbook, shows the navigation tree, renders AsciiDoc
 pages live without a site build, and lets you edit the source.
 
-**Status:** design phase. The architecture documentation comes first. No application code yet.
+**Status:** milestone 1 (read-only viewer) in [`app/`](app/). The headless validation spike is in [`spike/`](spike/).
 
 ## Architecture documentation
 

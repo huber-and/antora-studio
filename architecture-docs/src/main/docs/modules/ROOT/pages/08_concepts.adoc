@@ -96,11 +96,15 @@ untrusted:
 
 * `contextIsolation` on, `nodeIntegration` off, `sandbox` on for the renderer. The UI reaches the
   main process only through the preload API.
-* The preview HTML is shown in a separate sandboxed frame with a restrictive Content Security
-  Policy: no scripts from the content, images from the project and the configured Kroki server
-  only.
-* Navigation inside the preview is intercepted. Nothing loads a remote page into the application
-  window. External links open in the system browser.
+* The preview is a frame on the custom scheme `studio-site`, sandboxed with `allow-scripts` but
+  without `allow-same-origin`. Its origin is opaque, so it can reach neither the UI nor its storage.
+* Every page is served with a Content Security Policy that allows scripts only from
+  `studio-site://app`, Antora Studio's own assets. Inline scripts, event handler attributes and
+  scripts from project files are blocked. Images, styles and fonts come only from the scheme or
+  `data:`. Remote images, including Kroki URLs, do not load. `'unsafe-eval'` is present for the
+  PlantUML engine (ADR-9) but unreachable for content, which cannot run any script.
+* The UI navigates nowhere and opens no windows. The preview frame may only navigate within
+  `studio-site`. External links are handed to the system browser.
 * File writes are restricted to files inside the project's content source roots.
 
 == Data Leaving the Machine

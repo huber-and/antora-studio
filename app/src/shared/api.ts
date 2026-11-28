@@ -1,0 +1,52 @@
+// The IPC contract between main process and renderer. Plain data only: everything here crosses the
+// process boundary through structured clone.
+
+/** Custom scheme the preview is served from. Host `site` = project files, host `app` = our assets. */
+export const SITE_SCHEME = 'studio-site'
+export const SITE_ORIGIN = `${SITE_SCHEME}://site`
+
+export type Problem = { level: string; msg: string; file?: string; line?: number }
+
+export type NavNode = {
+  title?: string
+  /** Antora's publication URL, e.g. /docs/main/index.html. Internal targets only. */
+  url?: string
+  type?: 'internal' | 'external' | 'fragment'
+  items?: NavNode[]
+}
+
+export type ComponentVersionModel = {
+  component: string
+  title: string
+  version: string
+  displayVersion: string
+  startUrl?: string
+  tree: NavNode[]
+}
+
+export type ProjectModel = {
+  playbook: string
+  siteTitle?: string
+  startUrl?: string
+  componentVersions: ComponentVersionModel[]
+  /** Antora generator extensions in the playbook that are deliberately not run (ADR-7). */
+  skippedGeneratorExtensions: string[]
+  problems: Problem[]
+  timings: Record<string, number>
+}
+
+export type PageInfo = { url: string; title?: string; problems: Problem[]; renderMs: number; path?: string }
+
+export interface StudioApi {
+  /** Opens a playbook. Without a path, asks with a file dialog. Resolves to null when cancelled. */
+  openProject (playbookPath?: string): Promise<ProjectModel | null>
+  /** The project opened at startup (command line), if any. */
+  initialProject (): Promise<ProjectModel | null>
+  /** Problems and metadata of the page last rendered for this publication URL. */
+  pageInfo (url: string): Promise<PageInfo | null>
+  openExternal (href: string): Promise<void>
+  /** Smoke mode only: tells the main process the preview has finished rendering. */
+  smokeReady (url: string): void
+  /** Smoke mode only: page the renderer should open first, if any. */
+  smokePage (): Promise<string | null>
+}

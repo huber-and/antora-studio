@@ -39,22 +39,31 @@ ifndef::imagesdir[:imagesdir: ../images]
   the current catalog. `contents` is the unsaved editor text, so the preview reflects what is
   being typed. Returns embedded HTML plus the messages Asciidoctor logged.
 
-| `files`
+| `site-protocol`
+| Serves the custom scheme `studio-site`. `studio-site://site/<publication URL>` renders a page on
+  request through `render` and wraps it in a minimal document. Images and attachments come straight
+  from the catalog. `studio-site://app/…` serves Antora Studio's own preview assets, the PlantUML
+  engine, the PlantUML standard library cache and PlantUML includes. Because the preview uses
+  Antora's publication URLs, relative links and images resolve exactly as on the generated site.
+
+| `files` (milestone 2)
 | Reads and writes source files. Writes go to `file.src.abspath` of the catalog entry, so the
   author always edits the real file in the working tree.
 
-| `watch`
+| `watch` (milestone 2)
 | Watches the content source roots with `chokidar`. Classifies a change as *page content* (update
   one catalog entry), *navigation* (rebuild the navigation) or *structure* (`antora.yml`, the
   playbook, added or removed files: reload the project).
 
-| `extensions`
-| Resolves the Asciidoctor extensions named in the playbook (via Antora's
-  `resolveAsciiDocConfig`). Supplies bundled fallbacks for common extensions and registers Antora
-  Studio's own PlantUML block extension, which emits placeholders (ADR-9).
+| `plantuml-extension`
+| Antora Studio's own `plantuml` block and block macro (ADR-9). Emits placeholders carrying the
+  diagram source, with C4-PlantUML URL includes rewritten. It is appended after the playbook's
+  Asciidoctor extensions, which `resolveAsciiDocConfig` loads, so it replaces asciidoctor-kroki
+  for PlantUML only. Bundled fallbacks for missing extensions (ADR-7) are still open.
 
-| `ipc`
-| Registers the IPC handlers and defines the shared types of the contract.
+| `index` (IPC)
+| Creates the window, registers the IPC handlers of the contract in `shared/api.ts`, and runs the
+  smoke mode used for automated end-to-end checks.
 |===
 
 == Level 2: Renderer
@@ -77,8 +86,8 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Preview
 | Shows the HTML from `render` in a sandboxed view with a neutral stylesheet. A click on an xref
   opens the target page. Scroll position follows the editor where possible. PlantUML placeholders
-  are rendered to SVG by `@plantuml/core` in a hidden, sandboxed frame (the engine needs a DOM),
-  cached by source hash.
+  are rendered to SVG by `@plantuml/core` inside the preview frame (the engine needs a DOM),
+  cached by source.
 
 | Problems panel
 | Lists the messages Asciidoctor and Antora logged for the open page (for example unresolved

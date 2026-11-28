@@ -25,16 +25,20 @@ Graphviz. Graph layouts go through Viz.js, which makes rendering asynchronous.
   `asciidoctor-kroki` for PlantUML only. All other diagram types still go through Kroki.
 * Asciidoctor converts synchronously, so the extension emits a placeholder element that carries
   the diagram source and block attributes (title, id, alignment, format).
-* The preview renders each placeholder to SVG in a *hidden, sandboxed frame* of the renderer
-  process and caches the result by source hash, so unchanged diagrams are not rendered again while
-  typing. Not in a Web Worker: the engine needs a DOM (see below).
+* The preview frame renders each placeholder to SVG with Antora Studio's own preview script and
+  caches the result by source, so unchanged diagrams are not rendered again while typing. Not in a
+  Web Worker: the engine needs a DOM (see below). The frame is sandboxed with an opaque origin, and
+  its Content Security Policy lets only Antora Studio's assets run scripts (see
+  xref:08_concepts.adoc[]).
 * Includes are served by a `PLANTUML_FILE_LOADER` callback that resolves local `!include` paths
   against the including file in the content catalog and refuses anything outside the project.
 * `!include` of the C4-PlantUML sources by URL
   (`https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/…/C4_Context.puml`) is rewritten
-  to the standard library form `!include <C4/C4_Context>`. The standard library bundles that
-  Antora Studio supports (C4 first) ship with the application, and `PLANTUML_STDLIB_BASE` points at
-  them, so no request leaves the machine. Other URL includes are reported as a problem.
+  to the standard library form `!include <C4/C4_Context>`. `PLANTUML_STDLIB_BASE` points at
+  `studio-site://app/stdlib/`. In milestone 1 the main process fetches a bundle such as `c4.min.js`
+  once from PlantUML's site and caches it in the application data directory. Only the library name
+  leaves the machine, never diagram content. Shipping the bundles with the application is planned.
+  Other URL includes are reported as a problem.
 * Errors come back as an SVG as well. Success is decided from the SVG content, and a failure is
   shown in the problems panel.
 * A setting turns this off and falls back to the playbook's behaviour, for example when exact
@@ -54,6 +58,10 @@ one on the Kroki server used by the site build, so rare layout or feature differ
 This is accepted for a preview and mitigated by the opt-out. The package adds about 12 MB to the
 application, plus the shipped standard library bundles. The bundled engine is updated with the
 application's regular dependency updates. Rendering cannot happen in the main process, which has no
-DOM, so it stays a renderer concern. The hidden frame needs a Content Security Policy that allows
-the engine's generated code. That policy applies to the frame only, not to the preview of the
-page content.
+DOM, so it stays a renderer concern. The TeaVM engine needs `'unsafe-eval'` in the preview frame's
+Content Security Policy. Content cannot use it, because no script from the content can run in the
+first place.
+
+*Implementation* (milestone 1, 2026-11-28): a sequence diagram on a runtime-view page of
+project A and the C4 system context of project B (URL include rewritten, C4 bundle
+cached) render correctly in the application.

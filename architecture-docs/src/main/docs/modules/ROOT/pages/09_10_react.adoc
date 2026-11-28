@@ -1,0 +1,20 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-10]]
+= 9.10 ADR-10: React for the renderer UI
+
+*Status*: accepted
+
+*Context*: The renderer process needs a UI library for the navigation tree, the project bar, the
+problems panel and, from milestone 2 on, the editor. Candidates were React, Svelte and plain
+TypeScript. Weekly npm downloads on 2026-11-28: `react` about 255 million, `vue` about 26 million,
+`svelte` about 10 million. React is already used in several of our own repositories
+(`portal/app`, `openlayers-flow`, `timeline-flow`, `SOCharts`).
+
+*Decision*: React 19 (19.3.1) with TypeScript, built by `electron-vite` 6 with Vite 8 and
+`@vitejs/plugin-react` 6.
+
+*Consequences*: Contributors find a familiar stack, and the ecosystem offers tree, split-pane and
+CodeMirror components when they are needed. Svelte's smaller bundles would not matter in a desktop
+application that ships Chromium anyway. The preview itself does not use React: it is a plain page
+on the `studio-site` scheme with one small script (see xref:08_concepts.adoc[]).
