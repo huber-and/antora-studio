@@ -31,6 +31,9 @@ const PAGE_CSP = [
   "form-action 'none'",
 ].join('; ')
 
+// For project files that are not pages (images, attachments) when loaded as a document.
+const DATA_CSP = "default-src 'none'; img-src studio-site: data:; style-src 'unsafe-inline'; sandbox"
+
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -96,9 +99,13 @@ export function createSiteHandler (opts: SiteServerOptions) {
         headers: { 'content-type': MIME['.html'], 'content-security-policy': PAGE_CSP, 'cache-control': 'no-store' },
       })
     }
-    // Served as data only. The page CSP never lets project files run as scripts.
-    const type = MIME[extname(path).toLowerCase()] ?? 'application/octet-stream'
-    return new Response(new Uint8Array(file.contents), { headers: { 'content-type': type, 'cache-control': 'no-store' } })
+    // Everything else is served as data. An attachment opened directly in the frame (HTML, SVG)
+    // gets its own locked-down policy: no scripts at all, and HTML is shown as text.
+    let type = MIME[extname(path).toLowerCase()] ?? 'application/octet-stream'
+    if (type.startsWith('text/html')) type = 'text/plain; charset=utf-8'
+    return new Response(new Uint8Array(file.contents), {
+      headers: { 'content-type': type, 'cache-control': 'no-store', 'content-security-policy': DATA_CSP },
+    })
   }
 
   async function serveApp (url: URL): Promise<Response> {
