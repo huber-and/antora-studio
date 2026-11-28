@@ -1,0 +1,37 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-6]]
+= 9.6 ADR-6: Source editor with live preview, WYSIWYG deferred
+
+*Status*: accepted
+
+*Context*: The author edits AsciiDoc. Options for the editing component:
+
+[options="header",cols="1,3"]
+|===
+| Option | Assessment
+
+| CodeMirror 6 (`@codemirror/view` 6.44.2, MIT)
+| Modular, small, good extension API for completion, linting and decorations. No official AsciiDoc
+  language. `codemirror-asciidoc` 2.0.1 (BSD) exists but was last published in 2022 and has to be
+  checked for CodeMirror 6 compatibility (for example through `StreamLanguage`).
+
+| Monaco (`monaco-editor` 0.58.0, MIT)
+| VS Code's editor, heavy, no built-in AsciiDoc language either.
+
+| WYSIWYG: `asciidoc-editor` 0.2.0 (MIT, Rust/WebAssembly)
+| Edits the rendered document while keeping AsciiDoc as the source. Very young project, and its
+  own parser would render differently from Antora (conflicts with quality goal 1).
+
+| WYSIWYG: Tiptap / ProseMirror
+| No lossless AsciiDoc round trip. Saving would rewrite the author's source.
+|===
+
+*Decision*: CodeMirror 6 as the source editor, next to the live preview from Antora's loader. If
+`codemirror-asciidoc` is not usable, write a small `StreamLanguage` mode for the AsciiDoc
+constructs that matter (headings, blocks, attributes, macros, `xref:`/`include::`).
+
+*Consequences*: The source stays exactly as the author wrote it, and the preview is
+Antora-faithful. Authors who prefer WYSIWYG do not get it in the first version. A WYSIWYG mode can
+be added later as a second editor implementation behind the same document model, once a mature
+component with a lossless round trip exists.

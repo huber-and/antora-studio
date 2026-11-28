@@ -1,0 +1,99 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-quality-scenarios]]
+= 10. Quality Requirements
+
+The quality goals from xref:01_introduction_and_goals.adoc[] are refined here into scenarios that
+can be tested.
+
+== Quality Tree
+
+[options="header",cols="1,2,1"]
+|===
+| Quality | Refinement | Scenarios
+
+| Rendering fidelity
+| Resolution of xrefs, includes, images, attributes; navigation titles; reported problems
+| F1–F4
+
+| No side effects
+| Read-only browsing; writes only on save
+| S1–S2
+
+| Safety of the author's work
+| Unsaved changes; external changes; crash safety
+| W1–W3
+
+| Responsiveness
+| Project open; preview refresh
+| P1–P2
+
+| Portability
+| Platforms; no prerequisites
+| X1–X2
+|===
+
+== Scenarios
+
+[options="header",cols="1,2,3"]
+|===
+| ID | Stimulus | Expected response
+
+| F1
+| The author opens project A's local playbook and selects a page in the agent
+  component that cross-references a server component page.
+| The link points at the server page, and its text is the target's title, as in the generated
+  site.
+
+| F2
+| A page includes `partial$…` and shows an image from its module's `images` family.
+| Both resolve. The preview shows the partial's content and the image.
+
+| F3
+| The navigation of the server component (twelve nav files, one per arc42 chapter) is shown.
+| Order, nesting and titles equal the navigation of the site built with the same playbook.
+
+| F4
+| A page contains an xref to a page that does not exist.
+| The problems panel shows the same message that `antora` logs for this page.
+
+| S1
+| The author opens a project and browses every page without editing.
+| `git status` in the repository shows no change. No output directory is created.
+
+| S2
+| The author edits and saves one page.
+| Exactly that file changed on disk. Line endings and encoding are unchanged.
+
+| W1
+| The author has unsaved changes and quits.
+| The application asks whether to save, discard or cancel.
+
+| W2
+| The author has unsaved changes in a page, and `git checkout` changes the same file.
+| A conflict prompt appears. No version is lost without a decision.
+
+| W3
+| The application is killed while saving.
+| The file contains either the old or the new content, never a mix.
+
+| P1
+| Opening project A's local playbook on a current laptop.
+| The navigation tree is shown within 5 seconds.
+
+| P2
+| Typing in an arc42 chapter of 200 lines.
+| The preview updates within 500 ms of the last keystroke.
+
+| X1
+| The same release is installed on macOS, Windows and Linux.
+| F1–F3 pass on each platform.
+
+| X2
+| A machine without Node.js, npm or Antora.
+| The application starts and opens a project whose playbook uses only bundled extensions.
+|===
+
+The scenarios F1–F3 and S1 are the basis for automated tests: a golden comparison between the
+navigation and selected pages built by `antora` and the same data produced by Antora Studio's
+main process.

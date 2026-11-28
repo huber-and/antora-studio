@@ -1,0 +1,57 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-architecture-constraints]]
+= 2. Architecture Constraints
+
+== Technical Constraints
+
+[options="header",cols="1,3"]
+|===
+| Constraint | Background
+
+| Antora 3.2 is the reference
+| The documentation projects this tool targets are built with Antora 3.2 (`@antora/*` 3.2.3 at the
+  time of writing). Its behaviour, not the AsciiDoc specification in general, defines what
+  "correct" means.
+
+| Node.js runtime
+| Antora is a set of Node.js packages and requires Node.js 20 or later. Any approach that reuses
+  them needs a Node.js runtime, either inside the application or next to it.
+
+| No re-implementation of Antora semantics
+| Resource IDs, version injection, family resolution, page aliases and navigation building are
+  subtle and change between Antora releases. Re-implementing them would break fidelity (quality
+  goal 1) with every upgrade.
+
+| Three desktop platforms
+| macOS, Windows and Linux must be supported from one code base (R6).
+
+| Local working trees in the first version
+| Content sources are read from the local file system. Remote sources (R8) are a later extension.
+|===
+
+== Organisational Constraints
+
+[options="header",cols="1,3"]
+|===
+| Constraint | Background
+
+| Open source, Apache License 2.0
+| Like other projects of the author. Every dependency must be compatible. The Antora packages are
+  licensed under MPL-2.0, which permits use as unmodified libraries in an Apache-2.0
+  application. Changes to MPL-licensed files themselves would have to be published under MPL-2.0.
+
+| Small team
+| One maintainer. The architecture must favour reuse of well-maintained libraries over custom code.
+
+| No changes to documentation repositories
+| Existing projects such as the arc42 documentation repositories must open as they are, without
+  tool-specific configuration files.
+|===
+
+== Conventions
+
+* Documentation in English, structured by arc42, built with Antora. This documentation follows
+  the same conventions it supports.
+* Architecture decisions are recorded as one page per decision in
+  xref:09_architecture_decisions.adoc[].

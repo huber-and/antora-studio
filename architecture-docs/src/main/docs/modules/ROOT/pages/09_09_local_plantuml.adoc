@@ -1,0 +1,37 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-9]]
+= 9.9 ADR-9: Render PlantUML locally with @plantuml/core
+
+*Status*: accepted
+
+*Context*: PlantUML is the most widely used diagram language in our architecture documentation.
+The repositories render it through `asciidoctor-kroki`, with `kroki-server-url` pointing at the
+public `kroki.io`. In the preview this has three drawbacks: every diagram needs network access,
+every keystroke in a diagram block means a round trip, and the diagram *sources* of unpublished
+internal architecture leave the machine. The classic local alternative, the PlantUML jar,
+requires Java and, for some diagram types, Graphviz on the author's machine, which conflicts with
+quality goal 5 (no prerequisites).
+
+PlantUML now publishes its engine compiled to JavaScript with TeaVM as
+https://cdn.jsdelivr.net/npm/@plantuml/core@1.2026.6/README.md[`@plantuml/core`] (1.2026.10 at the
+time of writing, MIT licence, about 11.6 MB unpacked). It renders without a server, Java or
+Graphviz. Graph layouts go through Viz.js, which makes rendering asynchronous.
+
+*Decision*: Antora Studio renders PlantUML locally with `@plantuml/core`:
+
+* A small Asciidoctor block extension, registered by Antora Studio after the playbook's
+  extensions, handles `plantuml` blocks and `plantuml::` block macros. It takes precedence over
+  `asciidoctor-kroki` for PlantUML only. All other diagram types still go through Kroki.
+* Asciidoctor converts synchronously, so the extension emits a placeholder element that carries
+  the diagram source and block attributes (title, id, alignment, format).
+* The preview renders each placeholder to SVG in a Web Worker and caches the result by source
+  hash, so unchanged diagrams are not rendered again while typing.
+* A setting turns this off and falls back to the playbook's behaviour, for example when exact
+  parity with the Kroki server's PlantUML version matters.
+
+*Consequences*: PlantUML diagrams work offline, update quickly, and their sources stay on the
+machine (see xref:08_concepts.adoc[]). The PlantUML version in the application can differ from the
+one on the Kroki server used by the site build, so rare layout or feature differences are possible.
+This is accepted for a preview and mitigated by the opt-out. The package adds about 12 MB to the
+application. The bundled engine is updated with the application's regular dependency updates.

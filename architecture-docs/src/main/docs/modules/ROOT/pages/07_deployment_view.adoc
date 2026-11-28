@@ -1,0 +1,60 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-deployment-view]]
+= 7. Deployment View
+
+Antora Studio is a desktop application. It runs entirely on the author's machine. The only
+optional network dependency is a Kroki server for diagrams.
+
+== Packages
+
+The application is packaged with `electron-builder` (26.x). Each package contains the
+application code, Electron's Chromium and Node.js runtimes, and the Antora and Asciidoctor
+packages. The author installs nothing else.
+
+[options="header",cols="1,2,3"]
+|===
+| Platform | Formats | Notes
+
+| macOS (arm64, x64)
+| `.dmg`, `.zip`
+| Must be signed with a Developer ID certificate and notarised, otherwise Gatekeeper blocks
+  the first start.
+
+| Windows (x64, arm64)
+| NSIS installer, portable `.exe`
+| Signing recommended to avoid SmartScreen warnings.
+
+| Linux (x64, arm64)
+| `AppImage`, `.deb`
+| AppImage runs without installation on most distributions.
+|===
+
+Package size is expected in the range of 100 to 150 MB per platform. That is the cost of bundling
+a browser engine and a Node.js runtime (see xref:09_05_electron.adoc[ADR-5]).
+
+== Build Pipeline
+
+Native packages are built on their own platform. CI runs a matrix of macOS, Windows and Linux
+runners. Each one builds, tests and packages, and the packages are attached to a release.
+Signing secrets are only available to release builds.
+
+== Runtime Layout on the Author's Machine
+
+[options="header",cols="1,3"]
+|===
+| Location | Content
+
+| Installation directory
+| The application, read-only.
+
+| Documentation repository (anywhere)
+| The author's working tree. Antora Studio reads it and writes only saved files.
+
+| Application data directory
+| Settings (recent projects, Kroki URL override, editor preferences). No copies of content and no
+  cache of generated HTML.
+|===
+
+NOTE: Antora's own Git cache (`runtime.cache_dir`) is only used for remote content sources, which
+are out of scope for the first version. For local sources nothing is cached.

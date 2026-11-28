@@ -1,0 +1,34 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-7]]
+= 9.7 ADR-7: Load Asciidoctor extensions, skip generator extensions
+
+*Status*: accepted
+
+*Context*: Playbooks register Asciidoctor extensions (`asciidoc.extensions`), which change how
+pages render, and Antora generator extensions (`antora.extensions`), which hook into site
+generator events. Antora's `resolveAsciiDocConfig` loads Asciidoctor extensions with
+`@antora/user-require-helper`, first relative to the playbook directory, then from the loader's
+own location. Generator extensions in our repositories build search indexes, export Markdown,
+add "last updated" data or mark issue keys for publishing. All of them assume a full site build.
+
+*Decision*:
+
+* Asciidoctor extensions are loaded through `resolveAsciiDocConfig`, unchanged. If the
+  documentation repository has no `node_modules` (no `npm install` done), bundled versions of
+  common extensions (`asciidoctor-kroki`, `@asciidoctor/tabs`) are used as fallback, and the
+  author is told which version is in use.
+* Bundled fallbacks must match Antora's Asciidoctor 2.2 (ADR-4). This rules out the newest
+  release of some extensions: `asciidoctor-kroki` 2.0.0 declares a peer dependency on
+  `@asciidoctor/core` `>=4.0.0 <5.0.0`, so the bundle ships the 0.18.x line (0.18.2 at the time of
+  writing), which is also what our documentation repositories use.
+* PlantUML blocks are an exception: they are rendered locally by Antora Studio itself, even when
+  the playbook routes them through Kroki (see xref:09_09_local_plantuml.adoc[ADR-9]).
+* Generator extensions are not run. The project view lists them so the author knows they are
+  being skipped.
+
+*Consequences*: Rendering matches the site for everything an Asciidoctor extension contributes
+(R5). Content added or changed by generator extensions (for example pages created at
+`contentClassified`) does not appear. A later version may offer an opt-in for extensions that only
+listen to `contentClassified` or `navigationBuilt`, using a minimal generator context that
+provides the same `on`/`getVariables` API as Antora's.

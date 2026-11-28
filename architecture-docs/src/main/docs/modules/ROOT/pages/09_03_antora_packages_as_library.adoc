@@ -1,0 +1,27 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-3]]
+= 9.3 ADR-3: Antora's core packages as libraries, no re-implementation
+
+*Status*: accepted
+
+*Context*: Antora is not a monolith. Its site generator is a pipeline of separately published
+packages: `@antora/playbook-builder`, `@antora/content-aggregator`, `@antora/content-classifier`,
+`@antora/asciidoc-loader`, `@antora/document-converter`, `@antora/navigation-builder`,
+`@antora/page-composer` and others, all at version 3.2.3 and licensed under MPL-2.0. The site
+generator (`@antora/site-generator`) wires them together and adds UI loading, page composition
+and publishing. The IntelliJ plugin took the other route and re-implemented parts of the
+semantics, which means following every Antora change by hand.
+
+*Decision*: Antora Studio calls the core packages directly, following the order of
+`@antora/site-generator`'s `generateSite`. It stops after navigation building and skips UI
+loading, page composition, redirects, site mapping and publishing. All `@antora/*` packages are
+kept at exactly the same version.
+
+*Consequences*: Resolution of resource IDs, version injection, aliases and navigation is Antora's
+own (quality goal 1). An Antora upgrade is a dependency bump plus a check of the pipeline order.
+The Antora documentation warns that only core components of the same version are designed to work
+together and that a custom pipeline has to keep them in sync. The build enforces this with exact
+version pins. The functions used are documented package entry points, but the composition is ours,
+so a change in the site generator's order has to be mirrored (see
+xref:11_technical_risks.adoc[]).

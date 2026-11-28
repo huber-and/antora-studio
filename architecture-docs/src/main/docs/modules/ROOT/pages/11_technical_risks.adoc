@@ -1,0 +1,70 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-technical-risks]]
+= 11. Risks and Technical Debts
+
+[options="header",cols="2,1,3"]
+|===
+| Risk | Rating | Mitigation
+
+| *Antora pipeline changes.* Antora Studio composes the core packages itself (ADR-3) and mirrors
+  the document converter's header pass (ADR-8). A new Antora release may reorder steps or change
+  what the header pass stores.
+| medium
+| Pin all `@antora/*` packages to one exact version. Upgrade deliberately, diffing
+  `@antora/site-generator`'s `generate-site.js` and `@antora/document-converter`. Golden tests
+  against a real `antora` build (see xref:10_quality_requirements.adoc[]) catch divergence.
+
+| *Asciidoctor version split.* Antora pins Asciidoctor.js 2.2, while the ecosystem moves to 4.x.
+  New extensions may require 4.x.
+| low
+| Follow Antora. An extension that does not work with Antora's Asciidoctor does not work in the
+  site build either, so Antora Studio does not make this worse.
+
+| *AsciiDoc highlighting for CodeMirror 6.* The only existing package was last published in 2022.
+| medium
+| Validate early. Fallback is an own `StreamLanguage` mode, which is small in scope.
+
+| *Extensions with native or heavy dependencies.* Some Asciidoctor extensions spawn processes or
+  need native modules, which may not load inside Electron.
+| medium
+| Load extensions from the repository's `node_modules` first, so they run as in the build. Report
+  load failures per extension instead of failing the project. Render the affected block as source.
+
+| *Diagram sources sent to a public server.* Playbooks often use `kroki.io`.
+| low
+| PlantUML is rendered locally (ADR-9). For the remaining diagram types the target server is
+  visible and can be overridden or disabled (see xref:08_concepts.adoc[]).
+
+| *PlantUML divergence.* The bundled `@plantuml/core` may be a different PlantUML version than the
+  Kroki server used by the site build. The TeaVM build is also younger than the Java distribution.
+| low
+| Keep `@plantuml/core` current. A setting falls back to the playbook's Kroki rendering when exact
+  parity matters.
+
+| *Extension versions bound to Asciidoctor 2.2.* Current releases of some extensions require
+  Asciidoctor 4 (`asciidoctor-kroki` 2.0).
+| low
+| Bundle the last compatible line (0.18.x). Re-evaluate together with the Antora upgrade that
+  moves to Asciidoctor 4.
+
+| *Performance on large projects.* The header pass and navigation building run for every page on
+  open and on structural reload.
+| low
+| Measure against the largest real repository. Incremental update for single-file changes. The
+  header pass can move to a worker thread if needed.
+
+| *Package size and signing.* Electron packages are large, macOS needs notarisation.
+| low
+| Accepted (ADR-5). Signing is part of the release pipeline from the first release.
+
+| *Untrusted content in the preview.* AsciiDoc allows passthrough HTML, and extensions produce
+  arbitrary markup.
+| medium
+| Sandboxed preview frame with a strict Content Security Policy and no Node.js access (see
+  xref:08_concepts.adoc[]).
+|===
+
+== Technical Debt
+
+None yet. The project is in the design phase.

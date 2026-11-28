@@ -1,0 +1,80 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-solution-strategy]]
+= 4. Solution Strategy
+
+Five decisions carry the whole design. Each maps a requirement or quality goal onto a concrete
+technical choice. The reasoning is recorded in xref:09_architecture_decisions.adoc[].
+
+[options="header",cols="1,2,2"]
+|===
+| Goal or requirement | Approach | Why it works
+
+| Rendering fidelity (quality goal 1, R3)
+| Run *Antora's own packages* for every step that defines meaning: playbook, aggregation,
+  classification, navigation and AsciiDoc loading. Stop before page composition and publishing.
+| The same code that builds the site resolves the project, so results cannot diverge. An Antora
+  upgrade is a version bump.
+
+| Discover all files the way Antora does (R1)
+| Start from the *playbook*, not from `antora.yml` files.
+| Version injection, `start_paths`, attributes and extensions live in the playbook. A component
+  descriptor alone is incomplete.
+
+| Responsiveness (quality goal 4)
+| Load only the *document headers* of all pages when a project opens. Convert the full document
+  only for the page the author is looking at.
+| Navigation titles and page aliases need the headers only. Full conversion of every page is what
+  makes a site build slow.
+
+| No side effects (quality goal 2, R3)
+| Everything stays in memory. The content catalog is held by the application, rendered HTML goes
+  to the preview, nothing is published.
+| There is no output directory to clean up and no generated file to confuse with source.
+
+| Portability and reuse (R6, R7)
+| *Electron* with *TypeScript*: Antora runs unchanged in Electron's Node.js main process, the UI
+  runs in Chromium.
+| One runtime for the Antora pipeline and the UI, packaged for all three platforms with the
+  runtime included.
+|===
+
+== Technology Choices
+
+Versions and licences verified with `npm view` on 2026-11-28.
+
+[options="header",cols="2,1,1,3"]
+|===
+| Library | Version | Licence | Purpose
+
+| `@antora/playbook-builder` | 3.2.3 | MPL-2.0 | Read and validate the playbook
+| `@antora/content-aggregator` | 3.2.3 | MPL-2.0 | Collect content sources from the working tree
+| `@antora/content-classifier` | 3.2.3 | MPL-2.0 | Build the content catalog (component, version, module, family)
+| `@antora/navigation-builder` | 3.2.3 | MPL-2.0 | Build the navigation tree from nav files
+| `@antora/asciidoc-loader` | 3.2.3 | MPL-2.0 | Load and convert AsciiDoc with Antora's include, xref and image handling
+| `@asciidoctor/core` | ~2.2 (pinned by Antora) | MIT | AsciiDoc processor used by the loader
+| `asciidoctor-kroki` | 0.18.2 | MIT | Bundled fallback for diagrams. Line 0.18.x because 2.0 requires Asciidoctor 4
+| `@plantuml/core` | 1.2026.10 | MIT | Local PlantUML rendering without Java or a server (ADR-9)
+| `electron` | 45.5.0 | MIT | Desktop shell (Chromium and Node.js)
+| `electron-builder` | 26.18.0 | MIT | Packaging and installers
+| CodeMirror 6 (`@codemirror/view` 6.44.2) | 6.x | MIT | Source editor
+| `chokidar` | 6.0.0 | MIT | File system watching
+|===
+
+== Structural Decomposition
+
+The application is split along Electron's process boundary, which is also the boundary of *what
+each part knows about*:
+
+Main process (`project`, `render`, `watch`):: Knows Antora and the file system, and nothing about
+  the UI. This is the only place where Antora packages are imported.
+Preload (`api`):: Knows the IPC contract and exposes a small, typed API to the UI. No Node.js
+  access leaks into the renderer.
+Renderer (navigation tree, editor, preview):: Knows the UI and the IPC contract, and nothing about
+  Antora internals.
+
+TIP: Keeping Antora behind the main process also keeps the option of a headless mode, for example
+a CLI that prints the resolved navigation or lists unresolved xrefs, without touching the UI.
+
+Details in xref:05_building_block_view.adoc[], the resulting flows in
+xref:06_runtime_view.adoc[].

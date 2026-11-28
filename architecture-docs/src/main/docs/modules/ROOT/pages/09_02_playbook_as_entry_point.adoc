@@ -1,0 +1,22 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-2]]
+= 9.2 ADR-2: The playbook is the entry point, not antora.yml
+
+*Status*: accepted
+
+*Context*: Existing editor integrations detect a component by finding an `antora.yml` next to a
+`modules/` directory. In our documentation repositories this is not enough. Component versions
+get their `version` from the playbook's content source, `start_paths` decide which components
+belong to a site, and the playbook adds attributes and Asciidoctor extensions. One repository
+contains several sites (architecture, developer, user guides in two languages), each with its own
+playbook. Details in xref:08_concepts.adoc[].
+
+*Decision*: A project in Antora Studio is opened by choosing a playbook file. All discovery runs
+through Antora's playbook builder and content aggregator. The application offers the playbooks it
+finds in a selected directory (`*playbook*.yml`) as a shortcut.
+
+*Consequences*: The application sees exactly the components, versions, attributes and extensions
+the site build sees (quality goal 1). Repositories without any playbook cannot be opened directly.
+Generating a minimal in-memory playbook for a single `antora.yml` is a possible later addition.
+Playbooks with remote content sources are rejected with a clear message in the first version (R8).

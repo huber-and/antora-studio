@@ -1,0 +1,127 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-concepts]]
+= 8. Cross-cutting Concepts
+
+== The Playbook Defines the Project
+
+A component descriptor (`antora.yml`) on its own does not describe a component version
+completely. Real projects rely on the playbook for essential parts. One of our documentation
+repositories, for example, has:
+
+[source,yaml]
+----
+# architecture/server/antora.yml
+name: server-architecture
+# No `version` here on purpose: it is injected by the playbook
+nav:
+- modules/01/nav.adoc
+----
+
+[source,yaml]
+----
+# local-architecture-playbook.yml (excerpt)
+content:
+  sources:
+    - url: .
+      version: '4.0'
+      start_paths:
+        - architecture/server
+        - architecture/agent
+asciidoc:
+  attributes:
+    show-helptext: ''
+  extensions:
+    - "@asciidoctor/tabs"
+    - asciidoctor-kroki
+----
+
+Without the playbook the component has no version, the agent component is not known to be part
+of the same site, the author notes guarded by `ifdef::show-helptext[]` disappear, and tabs and
+diagrams do not render. Antora Studio therefore always opens a *playbook*. A repository usually
+has several (one per site, local and CI variants), and the author picks one. See
+xref:09_02_playbook_as_entry_point.adoc[ADR-2].
+
+== The Content Catalog Is the Single Model
+
+Everything the application knows about a project lives in Antora's `ContentCatalog` and
+`NavigationCatalog`, held by the main process. No parallel model is maintained:
+
+* The navigation tree is the `NavigationCatalog` entry, serialised for the UI.
+* A page is addressed by its Antora resource ID (`version@component:module:family$relative`),
+  never by a file path, in the IPC contract.
+* xref completion in the editor draws from the catalog.
+
+This keeps the application's notion of "the project" identical to Antora's (quality goal 1).
+
+== Two-Level Loading
+
+Opening a project must be much faster than a site build (quality goal 4), yet navigation titles
+come from document headers. Antora's own document converter solves this in two passes. It first
+loads every page's header only, then converts each page fully. Antora Studio uses the first pass
+for all pages and the second pass for the page on screen only. See
+xref:09_08_header_only_catalog.adoc[ADR-8].
+
+== Extensions
+
+Antora knows two kinds of extensions. Only one of them matters for rendering.
+
+[options="header",cols="1,2,2"]
+|===
+| Kind | Examples | Handling in Antora Studio
+
+| Asciidoctor extensions (`asciidoc.extensions` in the playbook)
+| `asciidoctor-kroki`, `@asciidoctor/tabs`
+| *Loaded*, through Antora's `resolveAsciiDocConfig`. Resolution order is the playbook directory
+  first, then the application bundle, which ships fallbacks for common extensions.
+
+| Antora generator extensions (`antora.extensions` in the playbook)
+| `@antora/lunr-extension`, custom extensions reacting to `sitePublished`
+| *Not run* by default. They extend the site build (search index, exports, publishing), which
+  Antora Studio does not perform.
+|===
+
+Bundled fallbacks must be compatible with Asciidoctor 2.2, the version Antora 3.2 pins (for
+example `asciidoctor-kroki` 0.18.x, not 2.0). PlantUML blocks are handled by Antora Studio's own
+extension and rendered locally (see xref:09_09_local_plantuml.adoc[ADR-9]).
+
+A later version may run generator extensions that only listen to `contentClassified` or
+`navigationBuilt`, through a minimal generator context. See
+xref:09_07_extension_handling.adoc[ADR-7].
+
+== Security
+
+The preview renders HTML derived from repository content and from extensions. It is treated as
+untrusted:
+
+* `contextIsolation` on, `nodeIntegration` off, `sandbox` on for the renderer. The UI reaches the
+  main process only through the preload API.
+* The preview HTML is shown in a separate sandboxed frame with a restrictive Content Security
+  Policy: no scripts from the content, images from the project and the configured Kroki server
+  only.
+* Navigation inside the preview is intercepted. Nothing loads a remote page into the application
+  window. External links open in the system browser.
+* File writes are restricted to files inside the project's content source roots.
+
+== Data Leaving the Machine
+
+PlantUML, the most common diagram language in our documentation, never leaves the machine. It is
+rendered locally with `@plantuml/core` (see xref:09_09_local_plantuml.adoc[ADR-9]).
+
+The only outbound traffic is to a diagram server for the *other* diagram types, when the playbook
+enables `asciidoctor-kroki`. Their sources are sent to that server. Many playbooks point at the
+public `kroki.io`, which is acceptable for a CI build of public documentation but not necessarily
+for drafts of internal architecture. Antora Studio therefore:
+
+* shows which Kroki server is used,
+* allows overriding it per project, for example with a local Kroki container,
+* allows disabling remote diagram rendering, in which case the diagram source is shown instead.
+
+== Editing and Unsaved Changes
+
+* The editor text is the truth for the preview. The file on disk is the truth for the catalog.
+  They are reconciled on save.
+* Saving writes the whole file atomically (write to a temporary file, then rename) so that a crash
+  never leaves a half-written page.
+* Line endings and encoding of an existing file are preserved.
+* Quitting or reloading with unsaved changes asks the author first.

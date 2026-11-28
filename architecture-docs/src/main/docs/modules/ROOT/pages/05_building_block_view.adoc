@@ -1,0 +1,85 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-building-block-view]]
+= 5. Building Block View
+
+== Level 1: Processes
+
+[options="header",cols="1,3"]
+|===
+| Building block | Responsibility
+
+| Main process
+| Owns the open project: playbook, content catalog, navigation catalog, AsciiDoc configuration.
+  Loads, renders, saves and watches. Runs Node.js and imports the Antora packages.
+
+| Preload script
+| Exposes a typed API (`window.studio`) via Electron's `contextBridge`. It is the only bridge
+  between the UI and the main process.
+
+| Renderer process
+| Shows the navigation tree, the editor and the preview. Holds editor state (open tabs, unsaved
+  changes) but no project model.
+|===
+
+== Level 2: Main Process
+
+[options="header",cols="1,3"]
+|===
+| Module | Responsibility
+
+| `project`
+| `openProject(playbookPath)`: builds the playbook, aggregates and classifies the content,
+  extracts the document headers of all pages and builds the navigation. Holds the resulting
+  `ContentCatalog`, `NavigationCatalog` and site AsciiDoc configuration until the project is
+  closed or reloaded.
+
+| `render`
+| `renderPage(resourceId, contents?)`: converts one page with `@antora/asciidoc-loader` against
+  the current catalog. `contents` is the unsaved editor text, so the preview reflects what is
+  being typed. Returns embedded HTML plus the messages Asciidoctor logged.
+
+| `files`
+| Reads and writes source files. Writes go to `file.src.abspath` of the catalog entry, so the
+  author always edits the real file in the working tree.
+
+| `watch`
+| Watches the content source roots with `chokidar`. Classifies a change as *page content* (update
+  one catalog entry), *navigation* (rebuild the navigation) or *structure* (`antora.yml`, the
+  playbook, added or removed files: reload the project).
+
+| `extensions`
+| Resolves the Asciidoctor extensions named in the playbook (via Antora's
+  `resolveAsciiDocConfig`). Supplies bundled fallbacks for common extensions and registers Antora
+  Studio's own PlantUML block extension, which emits placeholders (ADR-9).
+
+| `ipc`
+| Registers the IPC handlers and defines the shared types of the contract.
+|===
+
+== Level 2: Renderer
+
+[options="header",cols="1,3"]
+|===
+| Component | Responsibility
+
+| Project bar
+| Choose a playbook, show the site title, switch component and version.
+
+| Navigation tree
+| Renders the `NavigationCatalog` entry of the selected component version. Items without an
+  internal target (external links, headings) are shown but not opened in the editor.
+
+| Editor
+| CodeMirror 6 with AsciiDoc highlighting, tabs, dirty markers, save and revert. Completes
+  `xref:` targets from the catalog's resource IDs.
+
+| Preview
+| Shows the HTML from `render` in a sandboxed view with a neutral stylesheet. A click on an xref
+  opens the target page. Scroll position follows the editor where possible. PlantUML placeholders
+  are rendered to SVG by `@plantuml/core` in a Web Worker, cached by source hash.
+
+| Problems panel
+| Lists the messages Asciidoctor and Antora logged for the open page (for example unresolved
+  xrefs or missing includes), with a jump to the source line.
+|===

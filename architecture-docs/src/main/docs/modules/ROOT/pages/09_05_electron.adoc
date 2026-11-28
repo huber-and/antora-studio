@@ -1,0 +1,47 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-5]]
+= 9.5 ADR-5: Electron and TypeScript
+
+*Status*: accepted
+
+*Context*: ADR-3 requires Antora's Node.js packages to run in-process with the application. The
+candidates for a cross-platform desktop shell were:
+
+[options="header",cols="1,3"]
+|===
+| Option | Assessment
+
+| Electron (45.5.0)
+| Ships Node.js and Chromium. Antora runs unchanged in the main process. Mature packaging
+  (`electron-builder`), signing and auto-update. Large packages (around 100 to 150 MB).
+
+| Tauri (2.12.7) with a Node.js sidecar
+| Small shell using the system web view, backend in Rust. Antora would still run in Node.js, as a
+  separate sidecar process with its own IPC layer: two languages, two processes. The size advantage
+  largely disappears because the sidecar has to bundle a Node.js runtime. System web views differ
+  between platforms, which matters for a preview that is meant to look like the site.
+
+| Rust only, with a Rust AsciiDoc parser
+| `asciidoc-parser` (0.31.2) and `asciidork-parser` (0.38.2) are active but pre-1.0.
+  `asciidoc-parser` supports only the `article` doctype and does not plan Asciidoctor extensions
+  before 1.0. Playbook handling, content aggregation, resource ID resolution and navigation
+  building would all have to be re-implemented. This contradicts ADR-3, quality goal 1 and R5
+  (no Kroki, no tabs). A good fit for a small, fast viewer that renders "roughly like Antora", not
+  for this one.
+
+| JVM (JavaFX, Compose) with AsciidoctorJ
+| Native fit for the author's Java ecosystem, but Antora is not available on the JVM. Content
+  aggregation, classification and navigation would have to be re-implemented, which contradicts
+  ADR-3.
+|===
+
+*Decision*: Electron with TypeScript for main process, preload and renderer.
+
+*Consequences*: One language and one runtime across the whole application. Antora's packages are
+plain dependencies. Package size and memory use are higher than with Tauri, which is acceptable for
+a desktop authoring tool. Should a Rust AsciiDoc implementation reach Antora-level fidelity
+including extensions, the decision can be revisited. The Antora-facing code is isolated in the
+main process, so the UI would survive a change of shell. Versions checked on npm and crates.io on
+2026-11-28. macOS releases need signing and notarisation (see
+xref:07_deployment_view.adoc[]).

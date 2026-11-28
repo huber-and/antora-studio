@@ -1,0 +1,69 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-glossary]]
+= 12. Glossary
+
+[options="header",cols="1,3"]
+|===
+| Term | Definition
+
+| Antora
+| Static site generator for documentation written in AsciiDoc and stored in Git repositories.
+  Reference version for this project: 3.2.
+
+| Playbook
+| YAML file that configures an Antora site: content sources, AsciiDoc attributes and extensions,
+  UI bundle and output. The entry point of every project in Antora Studio.
+
+| Content source
+| A Git repository (local or remote) plus the branches, tags and start paths Antora reads from it.
+
+| Worktree
+| The checked-out files of a local Git repository, including uncommitted changes. Antora reads
+  local content sources from the worktree.
+
+| Component descriptor
+| The `antora.yml` file at a start path. Declares the component name, title, navigation files and
+  optionally version and attributes.
+
+| Component version
+| A component in one version, for example `server-architecture` 4.0. The unit for which
+  a navigation tree is built.
+
+| Module
+| A directory below `modules/` in a component version. `ROOT` is the default module.
+
+| Family
+| The kind of resource within a module: `page`, `partial`, `example`, `image`, `attachment`, `nav`.
+
+| Resource ID
+| Antora's address of a resource: `version@component:module:family$relative`. Omitted parts
+  default to the current context.
+
+| Content catalog
+| Antora's in-memory model of all classified resources. The single project model of Antora Studio.
+
+| Navigation file
+| An AsciiDoc file listed under `nav` in `antora.yml`. Its lists become the navigation tree.
+
+| Navigation catalog
+| The navigation trees of all component versions, as produced by Antora's navigation builder.
+
+| Asciidoctor extension
+| A Node.js module that extends the AsciiDoc processor, for example to render diagrams or tabs.
+
+| Generator extension
+| A Node.js module that hooks into events of Antora's site generator.
+
+| Kroki
+| A service that renders diagrams (PlantUML, Mermaid, and others) from text. Used through
+  `asciidoctor-kroki`.
+
+| PlantUML
+| Text-based diagram language, the most common one in our architecture documentation. Antora
+  Studio renders it locally with `@plantuml/core`, PlantUML's engine compiled to JavaScript with
+  TeaVM.
+
+| arc42
+| A template for software architecture documentation with twelve chapters. See https://arc42.org.
+|===

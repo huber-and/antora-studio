@@ -1,0 +1,23 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-8]]
+= 9.8 ADR-8: Header-only loading for all pages, full conversion on demand
+
+*Status*: accepted
+
+*Context*: The navigation builder converts nav files and fills in link text for
+`+xref:page.adoc[]+` items without explicit text from the target page's `navtitle`. That metadata
+exists only after the page has been loaded. In a site build, `@antora/document-converter` does
+this in two passes. It first loads every publishable page with a header-only configuration and
+stores the result of `extractAsciiDocMetadata` on the page (title, navigation title, attributes,
+page aliases), then converts every page fully. Our nav files rely on this: the arc42 nav files
+list pages without link text.
+
+*Decision*: When a project opens, Antora Studio runs the header-only pass for all pages, mirroring
+the first pass of the document converter, then builds the navigation. Full conversion happens per
+page, only when the page is shown, and is repeated on every edit.
+
+*Consequences*: Navigation titles and aliases are correct immediately. Opening a project costs one
+header parse per page, far less than a site build (quality goal 4). Since the header-only pass is
+mirrored rather than called (the document converter does both passes in one function), changes to
+it in a future Antora release have to be followed (see xref:11_technical_risks.adoc[]).

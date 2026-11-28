@@ -1,0 +1,54 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-1]]
+= 9.1 ADR-1: A standalone desktop application, after evaluating existing tools
+
+*Status*: accepted
+
+*Context*: Before building anything we checked, in November 2026, whether a tool already
+combines Antora project navigation, build-free rendering and editing:
+
+[options="header",cols="2,3,1,1"]
+|===
+| Tool | Antora support | Nav tree | Playbook
+
+| https://docs.asciidoctor.org/vscode-extension/antora/[Asciidoctor VS Code extension]
+| Preview resolves Antora resource IDs and includes and applies `antora.yml` attributes. Opt-in
+  per workspace, described by its authors as work in progress.
+| no
+| no
+
+| https://intellij-asciidoc-plugin.ahus1.de/docs/users-guide/technical-writing/using-antora-with-intellij.html[IntelliJ AsciiDoc plugin]
+| Good Antora support. The maintainer re-implemented include and xref resolution instead of
+  processing playbooks.
+| no
+| no
+
+| https://github.com/moritosh/antora-intellij[antora-intellij]
+| Live preview by running Antora and showing the generated site.
+| via site
+| yes
+
+| https://github.com/bovinemagnet/zed-asciidoc-antora[zed-asciidoc-antora]
+| Outline of nav files in the Zed editor. Preview in an external browser.
+| outline
+| no
+
+| AsciidocFX, https://adoc-studio.canny.io/hidden/p/antora-project-support[adoc-studio]
+| No Antora project model. For adoc-studio, Antora support is an open feature request.
+| no
+| no
+|===
+
+None of them is a standalone application. None reads the playbook (except the one that runs a full
+build), and none shows the navigation tree as Antora builds it. The name "Antora Studio" was also
+checked: no npm package and no GitHub repository of that name exists.
+
+*Decision*: Build a standalone desktop application instead of extending an IDE plugin.
+
+*Consequences*: Authors who do not use VS Code or IntelliJ, for example architects and reviewers,
+get a dedicated tool, and the UI can be shaped around the Antora model (navigation first) instead
+of around files. Cost: editor features that IDEs provide for free (search, Git integration,
+spell checking) have to be added or consciously left out. Building the same core as a VS Code
+extension remains possible later, because the Antora-facing code is isolated in the main process
+(see xref:04_solution_strategy.adoc[]).

@@ -1,0 +1,6 @@
+name: docs
+title: Antora Studio
+# No `version` here on purpose: the playbook injects it, the same pattern
+# the documentation projects this tool is built for use (see chapter 8).
+nav:
+- modules/ROOT/nav.adoc

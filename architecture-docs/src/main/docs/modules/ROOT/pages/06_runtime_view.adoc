@@ -1,0 +1,65 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-runtime-view]]
+= 6. Runtime View
+
+== Open a Project
+
+. The author selects a playbook file, for example `local-architecture-playbook.yml`.
+. `project` calls `buildPlaybook(['--playbook', path])` from `@antora/playbook-builder`.
+. `resolveAsciiDocConfig(playbook)` from `@antora/asciidoc-loader` produces the site-wide
+  AsciiDoc configuration: playbook attributes plus the registered extensions.
+. `aggregateContent(playbook)` reads every content source. For local sources it reads the working
+  tree, so uncommitted files are included. `start_paths` and the source's `version` are applied
+  here.
+. `classifyContent(playbook, aggregate, siteAsciiDocConfig)` builds the `ContentCatalog`.
+. For every publishable page, `loadAsciiDoc` runs in *header-only* mode and
+  `extractAsciiDocMetadata` stores title, navigation title and attributes on the page. Page
+  aliases are registered (see xref:09_08_header_only_catalog.adoc[ADR-8]).
+. `buildNavigation(contentCatalog, siteAsciiDocConfig)` returns the `NavigationCatalog`.
+. The renderer receives a serialisable summary: components, versions and navigation trees.
+
+There is no UI bundle loading, no full document conversion, no page composition and no
+publishing. Those are the expensive and side-effecting parts of a site build.
+
+== Open and Render a Page
+
+. The author clicks a navigation item. The renderer asks for the source by resource ID.
+. `files` returns the file contents. The editor shows them.
+. `render.renderPage(resourceId)` calls `loadAsciiDoc(file, contentCatalog, componentAsciiDocConfig)`
+  and converts the document to embedded HTML. Includes, xrefs and images resolve against the
+  catalog.
+. The preview shows the HTML. Logged messages go to the problems panel.
+
+== Edit with Live Preview
+
+. The author types. After a short pause (debounce, around 300 ms) the renderer sends the current
+  editor text to `render.renderPage(resourceId, contents)`.
+. `render` converts a *copy* of the catalog entry with the new contents. The catalog itself is
+  unchanged until the file is saved.
+. The preview updates. If the page title changed, the navigation tree shows the new title only
+  after saving.
+
+== Save
+
+. `files` writes the editor text to `file.src.abspath`.
+. The catalog entry's contents and header metadata are updated.
+. If the file is a nav file, the navigation is rebuilt. If the document title changed, the
+  navigation is rebuilt as well, because nav items without link text use the page title.
+. The watcher ignores the change event caused by its own write.
+
+== External Change on Disk
+
+. `watch` reports a change, for example after `git checkout`.
+. A modified page without unsaved edits is reloaded silently. A modified page *with* unsaved
+  edits triggers a conflict prompt: keep mine, take theirs, or compare.
+. A change to `antora.yml`, the playbook, or a set of added or removed files triggers a full
+  project reload. Open editors keep their state.
+
+== Follow a Cross-Reference in the Preview
+
+. The author clicks a link in the preview. The preview intercepts the navigation.
+. Links generated from `xref:` carry the target page's URL as Antora computed it. `render`
+  maps that URL back to the catalog entry (the catalog knows each page's `pub.url`).
+. The target page opens in the editor and the preview. External links open in the system
+  browser.

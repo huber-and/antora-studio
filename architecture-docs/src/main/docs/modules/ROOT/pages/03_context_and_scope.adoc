@@ -1,0 +1,65 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-context-and-scope]]
+= 3. Context and Scope
+
+== Business Context
+
+[options="header",cols="1,1,3"]
+|===
+| Partner | Direction | Exchanged
+
+| Documentation author
+| ↔
+| Selects a playbook, navigates, reads rendered pages, edits AsciiDoc source, saves.
+
+| Documentation repository (file system)
+| ↔
+| Reads the playbook, `antora.yml` files, pages, partials, examples, images and nav files. Writes
+  only files the author saves.
+
+| Git (external, not driven by Antora Studio)
+| → file system
+| Changes the working tree (checkout, pull, merge). Antora Studio notices and reloads, but never
+  runs Git operations itself.
+
+| Diagram service (optional)
+| ← request / → image
+| When a playbook registers `asciidoctor-kroki`, diagram sources are sent to the configured Kroki
+  server and rendered images come back. PlantUML is the exception: it is rendered locally.
+|===
+
+== Technical Context
+
+[options="header",cols="1,2,2"]
+|===
+| Interface | Technology | Notes
+
+| Playbook and component descriptors
+| YAML files on disk, read by `@antora/playbook-builder` and `@antora/content-aggregator`
+| Same parsing and validation as the Antora CLI.
+
+| Content files
+| Local Git working tree, read through Antora's content aggregator
+| The aggregator reads the working tree including uncommitted changes (worktree mode).
+
+| Asciidoctor extensions
+| Node.js modules, resolved relative to the playbook directory, then from the application bundle
+| Same resolution order as Antora: the repository's own `node_modules` wins.
+
+| Kroki
+| HTTPS
+| URL taken from the playbook attribute `kroki-server-url`. It can be overridden in the
+  application, for example with a local Kroki container.
+|===
+
+== Out of Scope
+
+Antora Studio deliberately does *not*:
+
+* build or publish a site, or replace the `antora` CLI in CI,
+* apply a UI bundle (Handlebars layouts, site header, search). The preview shows the page body
+  with a neutral stylesheet,
+* run Git operations (commit, branch, push),
+* offer collaborative or multi-user editing,
+* fetch remote content sources (first version, see R8).

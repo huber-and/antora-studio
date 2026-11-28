@@ -1,0 +1,20 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-4]]
+= 9.4 ADR-4: Render with Antora's AsciiDoc loader and its Asciidoctor version
+
+*Status*: accepted
+
+*Context*: The current Asciidoctor.js release line is 4.x (`asciidoctor` 4.3.0 on npm), modern
+ESM without runtime dependencies. Antora 3.2.3's `@antora/asciidoc-loader`, however, depends on
+`@asciidoctor/core` `~2.2`. The loader also provides what makes a page an Antora page: the include
+processor for `partial$` and `example$`, xref conversion to page URLs, image resolution from the
+`images` family, and the intrinsic page attributes (`page-component-name` and others).
+
+*Decision*: Pages are converted with `@antora/asciidoc-loader` and therefore with the Asciidoctor
+version it pins. Asciidoctor.js 4.x is not used.
+
+*Consequences*: Output matches the generated site, including Asciidoctor-version-specific details
+(quality goal 1). Extensions must be compatible with Asciidoctor 2.2, which is also true for the
+site build, so a playbook that builds also renders in Antora Studio. When Antora moves to a newer
+Asciidoctor, Antora Studio follows with the dependency bump of ADR-3.
