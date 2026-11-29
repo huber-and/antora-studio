@@ -1,6 +1,6 @@
 {
   "name": "antora-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Desktop application for reading and editing Antora documentation projects",
   "license": "Apache-2.0",

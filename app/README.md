@@ -28,10 +28,13 @@ preview frame). See the architecture documentation, chapters 5, 6 and 8.
 Windows NSIS installer and portable `.exe`, Linux `AppImage`/`.deb`. CI builds all three on every
 push; a tag `v*` publishes them as a GitHub release.
 
-The macOS build is **not signed** yet. On first start macOS refuses it. Open it with right click →
-*Open*, or remove the quarantine flag:
+The macOS build has an **ad-hoc signature only** (no Apple Developer ID, not notarised). macOS
+therefore refuses the first start ("cannot be opened because Apple cannot check it"). Either allow
+it once under *System Settings → Privacy & Security → Open Anyway*, or remove the quarantine flag:
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Antora Studio.app"
 ```
 
+Version 0.1.0 had no valid signature at all and is reported as "damaged" on Apple Silicon; use
+0.1.1 or later.

@@ -1,5 +1,5 @@
-# Packaging (chapter 7). macOS builds are unsigned for now: users open them with right click → Open
-# the first time, or remove the quarantine flag (see README).
+# Packaging (chapter 7). macOS builds carry an ad-hoc signature only (no Developer ID, not
+# notarised): users confirm the first start or remove the quarantine flag (see README).
 appId: io.github.huber-and.antora-studio
 productName: Antora Studio
 copyright: Copyright © 2026 Andreas Huber
@@ -16,7 +16,12 @@ asarUnpack:
 mac:
   category: public.app-category.developer-tools
   target: [dmg, zip]
-  identity: null
+  # Ad-hoc signature ("-"): no certificate, but a sealed bundle. Apple Silicon refuses unsigned or
+  # partly signed apps as "damaged"; ad-hoc signed ones open after the usual first-start confirmation.
+  identity: "-"
+  # Hardened runtime is for notarised builds; with an ad-hoc signature its library validation would
+  # reject Electron's frameworks.
+  hardenedRuntime: false
 win:
   target: [nsis, portable]
 nsis:

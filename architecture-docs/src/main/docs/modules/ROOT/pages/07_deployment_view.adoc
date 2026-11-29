@@ -42,9 +42,11 @@ runs the tests, then a matrix of macOS, Windows and Linux runners that each buil
 `npm run dist`. A tag `v*` attaches them to a GitHub release. Before packaging, the build fetches
 the PlantUML standard library bundles (C4) into the application (ADR-9).
 
-macOS builds are *unsigned* for now (`identity: null`). Users open them once with right click →
-*Open* or remove the quarantine flag. Signing and notarisation follow when a Developer ID
-certificate is available.
+macOS builds carry an *ad-hoc signature* (`identity: "-"`, hardened runtime off) until a Developer
+ID certificate is available for signing and notarisation. Users confirm the first start under
+*Privacy & Security* or remove the quarantine flag. A build without any signature (0.1.0,
+`identity: null`) is refused as "damaged" on Apple Silicon: the Electron binary keeps its
+linker signature while the bundle is not sealed, so the ad-hoc signature is the minimum.
 
 == Runtime Layout on the Author's Machine
 
