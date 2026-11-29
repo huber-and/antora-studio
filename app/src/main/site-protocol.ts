@@ -58,6 +58,8 @@ export type SiteServerOptions = {
   getDraft? (abspath: string): string | undefined
   previewAssetsDir: string
   stdlibCacheDir: string
+  /** Bundles shipped with the application, checked before the cache. */
+  stdlibBundledDir?: string
   onRequest? (url: string, status: number): void
   /** Network fetch for the stdlib cache. Electron's net.fetch: Chromium's stack, system proxy. */
   fetchRemote? (url: string): Promise<Response>
@@ -132,6 +134,10 @@ export function createSiteHandler (opts: SiteServerOptions) {
    */
   async function serveStdlib (rel: string): Promise<Response> {
     if (!/^[\w.-]+(\/[\w.-]+)*$/.test(rel) || rel.includes('..')) return text(400, 'bad path')
+    if (opts.stdlibBundledDir) {
+      const bundled = join(opts.stdlibBundledDir, rel)
+      if (existsSync(bundled)) return file200(await readFile(bundled), rel)
+    }
     const cached = join(opts.stdlibCacheDir, rel)
     if (!existsSync(cached)) {
       const res = await (opts.fetchRemote ?? fetch)(STDLIB_REMOTE + rel)

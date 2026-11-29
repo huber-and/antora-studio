@@ -5,6 +5,8 @@ import buildNavigation from '@antora/navigation-builder'
 import loadAsciiDoc from '@antora/asciidoc-loader'
 import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import { createRequire } from 'node:module'
+import { existsSync, readFileSync } from 'node:fs'
 import type { ComponentVersionModel, NavNode, ProjectModel, Problem } from '../shared/api'
 import { plantumlExtension } from './plantuml-extension'
 
@@ -156,9 +158,40 @@ export function projectModel (project: Project, playbookPath: string, problems: 
     startUrl: siteStart?.pub?.url ?? componentVersions[0]?.startUrl,
     componentVersions,
     skippedGeneratorExtensions: (project.playbook.antora?.extensions ?? []).map((e) => (typeof e === 'string' ? e : e.require)),
+    bundledExtensions: bundledExtensions(project.playbook),
     problems,
     timings: project.timings,
   }
+}
+
+/**
+ * Asciidoctor extensions named in the playbook that the repository's own node_modules does not
+ * provide. Antora's resolution (playbook directory first, then the loader's location) then finds
+ * the copy bundled with Antora Studio, as fallback (ADR-7).
+ */
+export function bundledExtensions (playbook: Playbook): string[] {
+  const requests = (playbook.asciidoc.extensions ?? []).filter((e): e is string => typeof e === 'string')
+  return requests
+    .filter((r) => !r.startsWith('.') && !r.startsWith('/'))
+    .filter((r) => {
+      try {
+        createRequire(join(playbook.dir, 'package.json')).resolve(r)
+        return false
+      } catch {
+        return true
+      }
+    })
+    .map((r) => {
+      try {
+        // package.json may not be exported; find it above the resolved entry point.
+        let dir = dirname(createRequire(__filename).resolve(r))
+        while (!existsSync(join(dir, 'package.json')) && dirname(dir) !== dir) dir = dirname(dir)
+        const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { version?: string }
+        return `${r} ${pkg.version ?? ''}`.trim()
+      } catch {
+        return r
+      }
+    })
 }
 
 export function simplify (items: NavItem[]): NavNode[] {

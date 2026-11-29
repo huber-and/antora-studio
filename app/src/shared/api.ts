@@ -32,6 +32,8 @@ export type ProjectModel = {
   componentVersions: ComponentVersionModel[]
   /** Antora generator extensions in the playbook that are deliberately not run (ADR-7). */
   skippedGeneratorExtensions: string[]
+  /** Asciidoctor extensions the repository does not provide, taken from the application (ADR-7). */
+  bundledExtensions: string[]
   problems: Problem[]
   timings: Record<string, number>
 }

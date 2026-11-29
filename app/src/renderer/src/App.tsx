@@ -304,6 +304,11 @@ export function App () {
             ))}
           </div>
         )}
+        {project && project.bundledExtensions.length > 0 && (
+          <div className="footnote" title="Not installed in the repository (npm install); Antora Studio's bundled copy is used (ADR-7).">
+            Bundled: {project.bundledExtensions.join(', ')}
+          </div>
+        )}
         {project && project.skippedGeneratorExtensions.length > 0 && (
           <div className="footnote" title="Antora generator extensions extend the site build and are not run here (ADR-7).">
             Not run: {project.skippedGeneratorExtensions.join(', ')}

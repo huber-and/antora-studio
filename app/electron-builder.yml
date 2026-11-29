@@ -1,0 +1,29 @@
+# Packaging (chapter 7). macOS builds are unsigned for now: users open them with right click → Open
+# the first time, or remove the quarantine flag (see README).
+appId: io.github.huber-and.antora-studio
+productName: Antora Studio
+copyright: Copyright © 2026 Andreas Huber
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+  - package.json
+asarUnpack:
+  # Read as files at runtime (preview assets); unpacked so they are plain files on every platform.
+  - resources/**
+mac:
+  category: public.app-category.developer-tools
+  target: [dmg, zip]
+  identity: null
+win:
+  target: [nsis, portable]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  target: [AppImage, deb]
+  category: Development
+  maintainer: Andreas Huber <60734604+huber-and@users.noreply.github.com>
+publish: null

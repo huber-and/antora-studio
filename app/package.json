@@ -11,7 +11,10 @@
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
-    "smoke": "electron-vite build && electron . --smoke"
+    "smoke": "electron-vite build && electron . --smoke",
+    "dist": "npm run stdlib && electron-vite build && electron-builder",
+    "dist:dir": "npm run stdlib && electron-vite build && electron-builder --dir",
+    "stdlib": "node scripts/fetch-plantuml-stdlib.mjs"
   },
   "dependencies": {
     "@antora/asciidoc-loader": "3.2.3",
@@ -20,7 +23,9 @@
     "@antora/logger": "3.2.3",
     "@antora/navigation-builder": "3.2.3",
     "@antora/playbook-builder": "3.2.3",
+    "@asciidoctor/tabs": "1.0.0-beta.6",
     "@plantuml/core": "1.2026.10",
+    "asciidoctor-kroki": "0.18.2",
     "chokidar": "6.0.0"
   },
   "devDependencies": {
@@ -37,11 +42,21 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"
+  },
+  "author": {
+    "name": "Andreas Huber",
+    "email": "60734604+huber-and@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/huber-and/antora-studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/huber-and/antora-studio.git"
   }
 }

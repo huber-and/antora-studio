@@ -36,6 +36,7 @@ const site = createSiteHandler({
   getDraft: (path) => workspace?.drafts.get(path),
   previewAssetsDir: join(app.getAppPath(), 'resources', 'preview'),
   stdlibCacheDir: join(app.getPath('userData'), 'plantuml-stdlib'),
+  stdlibBundledDir: join(app.getAppPath(), 'resources', 'plantuml-stdlib'),
   fetchRemote: (url) => net.fetch(url),
   onRequest: smoke ? (url, status) => console.error(`[${status}] ${url.slice(0, 160)}`) : undefined,
 })
