@@ -29,8 +29,10 @@ jobs:
         cache: npm
         cache-dependency-path: app/package-lock.json
     - run: npm ci
+    # The golden test runs Antora's own generator on architecture-docs, with the playbook's extensions.
+    - run: npm ci
+      working-directory: architecture-docs
     - run: npm run typecheck
-    # The golden test runs Antora's own generator on architecture-docs and compares.
     - run: npm test
 
   package:
