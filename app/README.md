@@ -21,3 +21,17 @@ npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html 
 Layout: `src/main` (Antora pipeline, `studio-site` protocol, IPC), `src/preload` (typed
 `window.studio` API), `src/renderer` (React UI), `resources/preview` (stylesheet and script of the
 preview frame). See the architecture documentation, chapters 5, 6 and 8.
+
+## Installers
+
+`npm run dist` builds installers into `dist/` for the current platform: macOS `.dmg`/`.zip`,
+Windows NSIS installer and portable `.exe`, Linux `AppImage`/`.deb`. CI builds all three on every
+push; a tag `v*` publishes them as a GitHub release.
+
+The macOS build is **not signed** yet. On first start macOS refuses it. Open it with right click →
+*Open*, or remove the quarantine flag:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Antora Studio.app"
+```
+
