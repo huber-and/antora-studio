@@ -17,6 +17,7 @@ const api: StudioApi = {
   saveSource: (path, contents) => ipcRenderer.invoke('source:save', path, contents),
   setDraft: (path, contents) => ipcRenderer.invoke('source:draft', path, contents),
   pages: () => ipcRenderer.invoke('catalog:pages'),
+  visualDocument: (path, text) => ipcRenderer.invoke('visual:document', path, text),
   setDirty: (dirty) => ipcRenderer.send('app:dirty', dirty),
   onProjectUpdated: (cb) => subscribe('project:updated', cb),
   onFileChanged: (cb) => subscribe('file:changed', cb),

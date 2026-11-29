@@ -30,14 +30,21 @@ packages. The author installs nothing else.
 | AppImage runs without installation on most distributions.
 |===
 
-Package size is expected in the range of 100 to 150 MB per platform. That is the cost of bundling
+Measured on macOS arm64 (2026-11-29): the unpacked application is 286 MB, of which 253 MB is
+Electron and 28 MB the application archive. Package size is expected in the range of 100 to
+150 MB per platform. That is the cost of bundling
 a browser engine and a Node.js runtime (see xref:09_05_electron.adoc[ADR-5]).
 
 == Build Pipeline
 
-Native packages are built on their own platform. CI runs a matrix of macOS, Windows and Linux
-runners. Each one builds, tests and packages, and the packages are attached to a release.
-Signing secrets are only available to release builds.
+Native packages are built on their own platform. GitHub Actions (`.github/workflows/build.yml`)
+runs the tests, then a matrix of macOS, Windows and Linux runners that each build installers with
+`npm run dist`. A tag `v*` attaches them to a GitHub release. Before packaging, the build fetches
+the PlantUML standard library bundles (C4) into the application (ADR-9).
+
+macOS builds are *unsigned* for now (`identity: null`). Users open them once with right click →
+*Open* or remove the quarantine flag. Signing and notarisation follow when a Developer ID
+certificate is available.
 
 == Runtime Layout on the Author's Machine
 

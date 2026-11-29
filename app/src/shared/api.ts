@@ -50,6 +50,16 @@ export type SourceFile = {
   label: string
 }
 
+/** A page prepared for the visual editor (tiptap-asciidoc): ProseMirror JSON and rendered islands. */
+export type VisualDocument = {
+  doc: { type: string; content?: unknown[] }
+  /** Island source → HTML rendered with Antora's pipeline. */
+  islands: Record<string, string>
+  pageUrl?: string
+  editable: number
+  total: number
+}
+
 export type PageEntry = { component: string; version: string; module: string; relative: string; title?: string }
 
 export interface StudioApi {
@@ -65,6 +75,8 @@ export interface StudioApi {
   saveSource (path: string, contents: string): Promise<ProjectModel | null>
   /** Unsaved editor text the preview renders instead of the file (null clears it). */
   setDraft (path: string, contents: string | null): Promise<void>
+  /** Prepares unsaved or saved page text for the visual editor. */
+  visualDocument (path: string, text: string): Promise<VisualDocument>
   /** All pages, for xref completion. */
   pages (): Promise<PageEntry[]>
   /** Tells the main process whether there are unsaved changes (asked on quit). */

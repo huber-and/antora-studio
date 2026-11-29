@@ -64,6 +64,10 @@ ifndef::imagesdir[:imagesdir: ../images]
   Asciidoctor extensions, which `resolveAsciiDocConfig` loads, so it replaces asciidoctor-kroki
   for PlantUML only. Bundled fallbacks for missing extensions (ADR-7) are still open.
 
+| `visual`
+| Prepares a page for the visual editor with tiptap-asciidoc and renders its islands with Antora's
+  pipeline (ADR-11).
+
 | `index` (IPC)
 | Creates the window, registers the IPC handlers of the contract in `shared/api.ts`, and runs the
   smoke mode used for automated end-to-end checks.

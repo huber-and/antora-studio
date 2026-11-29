@@ -6,6 +6,7 @@ import { openProject, projectModel, type Project } from './project'
 import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
 import { Workspace, type Change } from './workspace'
+import { visualDocument } from './visual'
 
 // Command line:
 //   --playbook=<path>     open this playbook at startup
@@ -16,6 +17,7 @@ import { Workspace, type Change } from './workspace'
 //   --smoke-edit=<root>   in smoke mode, edit the page, check the live preview, save, check the file;
 //                         refuses unless the page's file lies below <root> (use a scratch copy)
 //   --smoke-inplace       in smoke mode, edit the first plain paragraph directly in the preview
+//   --smoke-visual        in smoke mode, open the visual editor and bold a word through Tiptap
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const smoke = process.argv.includes('--smoke')
 
@@ -166,6 +168,11 @@ ipcMain.handle('catalog:pages', (): PageEntry[] =>
     title: p.asciidoc?.doctitle,
   }))
 )
+ipcMain.handle('visual:document', (_e, path: string, text: string) => {
+  const file = workspace?.fileAt(path)
+  if (!project || !file) throw new Error(`Not a page of the open project: ${path}`)
+  return visualDocument(project, file, text)
+})
 ipcMain.on('app:dirty', (_e, value: boolean) => {
   dirty = value
 })
@@ -217,6 +224,34 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
       const text: string | undefined = await win.webContents.executeJavaScript('window.__studioTest.activeText()')
       report.inplaceEditorHasText = !!text?.includes(`${MARKER} edited in place.`)
       report.sourceLinesInPreview = await frame?.executeJavaScript(`document.querySelectorAll('[class*="studio-line-"]').length`)
+    }
+  }
+  if (process.argv.includes('--smoke-visual')) {
+    if (smokeStep === 0) {
+      smokeStep++
+      await win.webContents.executeJavaScript('window.__studioTest.setEditing(true); window.__studioTest.setVisual(true)')
+      return // the reload with source lines reports smoke:ready again
+    }
+    if (smokeStep === 1) {
+      smokeStep++
+      smokeFinishing = true // the edit reloads the preview; that report is not awaited
+      await new Promise((r) => setTimeout(r, 1500)) // parse in main, mount Tiptap
+      report.visual = await win.webContents.executeJavaScript(`(() => {
+        const stats = document.querySelector('.visual-stats')?.textContent
+        const islands = document.querySelectorAll('.visual-doc .asciidoc-raw').length
+        const p = [...document.querySelectorAll('.visual-doc .ProseMirror > p')].find((x) => x.textContent.trim().length > 20)
+        if (!p) return { stats, islands, edited: false }
+        const range = document.createRange()
+        const text = p.firstChild
+        range.setStart(text, 0); range.setEnd(text, Math.min(6, text.textContent.length))
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range)
+        p.closest('.ProseMirror').focus()
+        document.execCommand('bold')
+        return { stats, islands, edited: true }
+      })()`)
+      await new Promise((r) => setTimeout(r, 800))
+      const text: string | undefined = await win.webContents.executeJavaScript('window.__studioTest.activeText()')
+      report.visualBoldInSource = !!text && /\*\*?[^*]{1,6}\*\*?/.test(text)
     }
   }
   const editRoot = arg('smoke-edit')

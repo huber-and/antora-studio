@@ -6,6 +6,7 @@ import { ProblemsPanel } from './components/ProblemsPanel'
 import { ProjectBar } from './components/ProjectBar'
 import { DocTabs } from './components/DocTabs'
 import { Editor } from './editor/Editor'
+import { VisualEditor } from './editor/VisualEditor'
 import { replaceParagraph } from './editor/paragraph'
 
 /** An open source file: what is on disk (`saved`) and what is in the editor (`text`). */
@@ -19,6 +20,7 @@ declare global {
       edit (append: string): Promise<void>
       save (): Promise<string | undefined>
       setEditing (on: boolean): void
+      setVisual (on: boolean): void
       activeText (): string | undefined
     }
   }
@@ -34,6 +36,7 @@ export function App () {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [visual, setVisual] = useState(false)
   const [docs, setDocs] = useState<Record<string, Doc>>({})
   const [active, setActive] = useState<string | null>(null)
   const [pages, setPages] = useState<PageEntry[]>([])
@@ -218,6 +221,7 @@ export function App () {
         return path
       },
       setEditing: (on) => setEditing(on),
+      setVisual: (on) => setVisual(on),
       activeText: () => {
         const a = Object.values(docsRef.current).find((d) => d.file.url === pageUrlRef.current)
         return a?.text
@@ -327,7 +331,19 @@ export function App () {
                 onSave={save}
                 onSaveAll={() => Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)}
               />
-              {activeDoc ? (
+              {activeDoc && activeDoc.file.kind === 'page' && (
+                <div className="mode-switch" role="tablist" aria-label="Editor mode">
+                  <button className={visual ? '' : 'pressed'} aria-pressed={!visual} onClick={() => setVisual(false)}>
+                    Source
+                  </button>
+                  <button className={visual ? 'pressed' : ''} aria-pressed={visual} onClick={() => setVisual(true)}>
+                    Visual
+                  </button>
+                </div>
+              )}
+              {activeDoc && visual && activeDoc.file.kind === 'page' ? (
+                <VisualEditor docKey={active!} path={active!} text={activeDoc.text} onChange={(text) => onEdit(active!, text)} />
+              ) : activeDoc ? (
                 <Editor
                   docKey={active!}
                   text={activeDoc.text}

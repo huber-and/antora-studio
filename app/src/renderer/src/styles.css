@@ -86,3 +86,21 @@ button.pressed { background: var(--active-bg); border-color: var(--accent); colo
 .problem-list .error .level, .problem-list .fatal .level { color: var(--error); }
 .problem-list .warn .level { color: var(--warn); }
 .problem-list .loc { color: var(--muted); }
+
+.mode-switch { display: flex; gap: 0.3rem; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); background: var(--panel); }
+.visual-editor { flex: 1; overflow: auto; display: flex; flex-direction: column; min-height: 0; }
+.visual-stats { color: var(--muted); font-size: 12px; padding: 0.3rem 1rem; }
+.visual-doc { padding: 0.5rem 2rem 4rem; font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.visual-doc .ProseMirror { outline: none; max-width: 48rem; }
+.visual-doc h1, .visual-doc h2, .visual-doc h3 { line-height: 1.3; }
+.visual-doc code { background: var(--panel); padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.9em; }
+.visual-doc a { color: var(--accent); }
+.visual-doc .asciidoc-xref { color: var(--accent); text-decoration: underline dotted; }
+.visual-doc .asciidoc-raw { border: 1px dashed var(--line); border-radius: 4px; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.5rem; background: var(--panel); }
+.visual-doc .asciidoc-raw-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.visual-doc .asciidoc-raw textarea { width: 100%; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+.visual-doc .asciidoc-raw table { border-collapse: collapse; width: 100%; }
+.visual-doc .asciidoc-raw td, .visual-doc .asciidoc-raw th { border: 1px solid var(--line); padding: 0.25rem 0.5rem; vertical-align: top; }
+.visual-doc .asciidoc-raw img { max-width: 100%; }
+.visual-doc .island-source { font-size: 12px; white-space: pre-wrap; margin: 0.25rem 0; }
+.visual-doc .ProseMirror-selectednode.asciidoc-raw { outline: 2px solid var(--accent); }

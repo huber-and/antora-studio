@@ -1,0 +1,29 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-11]]
+= 9.11 ADR-11: Visual editing with tiptap-asciidoc
+
+*Status*: accepted
+
+*Context*: Authors asked for a WYSIWYG editor. ADR-6 deferred it because no AsciiDoc editor kept
+the source intact, and the hybrid mode only edits plain paragraphs. A visual editor that rewrites
+the file on every save would make Git diffs unreadable.
+
+*Decision*: A separate library, https://github.com/huber-and/tiptap-asciidoc[tiptap-asciidoc]
+(MIT), turns a page into Tiptap/ProseMirror content: blocks in its subset become editable, all other
+blocks become islands that are copied verbatim on save. Antora Studio adds a *Visual* mode next to
+*Source* for pages:
+
+* The main process parses the page text (`tiptap-asciidoc/model`, Antora's Asciidoctor 2.2) and
+  renders each island with Antora's pipeline, so xrefs, includes and images in islands resolve as
+  in the preview.
+* The renderer runs Tiptap. Every change is serialised back to AsciiDoc and flows into the same
+  draft, preview and save path as the source editor.
+* Island HTML is reduced before display (no scripts, event handlers, frames or `javascript:`
+  URLs), and the UI's Content Security Policy blocks inline scripts.
+
+*Consequences*: Untouched blocks keep their exact source, an edit changes only its block. On real
+architecture pages 81 % of blocks are visually editable (tiptap-asciidoc measurement); tables,
+conditional blocks and headers stay islands, editable as source by double click. The library is
+bundled into the application (it ships TypeScript sources). Until it is published, the app refers
+to it as a sibling checkout.
