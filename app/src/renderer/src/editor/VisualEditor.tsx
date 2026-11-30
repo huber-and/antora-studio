@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { AsciidocRaw, AsciidocSource, AsciidocXref, serialize } from 'tiptap-asciidoc'
+import { TableKit } from '@tiptap/extension-table'
+import { AsciidocExtensions, AsciidocRaw, serialize } from 'tiptap-asciidoc'
 import { SITE_ORIGIN, type VisualDocument } from '../../../shared/api'
 
 type Props = {
@@ -40,11 +41,14 @@ export function VisualEditor ({ docKey, path, text, onChange }: Props) {
           element: host.current,
           extensions: [
             StarterKit.configure({ link: { openOnClick: false } }),
-            AsciidocSource,
-            AsciidocXref,
+            TableKit,
+            ...AsciidocExtensions.filter((e) => e !== AsciidocRaw),
             AsciidocRaw.configure({ render: (source: string) => islandHtml(visual, source) }),
           ],
           content: visual.doc as any,
+          // A node type missing from the schema would otherwise leave an empty editor without a word.
+          enableContentCheck: true,
+          onContentError: ({ error: e }) => setError(`Visual editor cannot show this page: ${e.message}`),
           onUpdate: ({ editor: e }) => {
             const out = serialize(e.getJSON() as any)
             emitted.current = out

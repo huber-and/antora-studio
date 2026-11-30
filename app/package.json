@@ -38,6 +38,7 @@
     "@codemirror/view": "6.44.2",
     "@lezer/highlight": "1.2.5",
     "@tiptap/core": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
     "@types/node": "26.6.11",
@@ -49,7 +50,7 @@
     "electron-vite": "6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tiptap-asciidoc": "github:huber-and/tiptap-asciidoc#b7545b3bfd538347f60511b8f5b5d1d7d2282a07",
+    "tiptap-asciidoc": "0.1.0",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"
