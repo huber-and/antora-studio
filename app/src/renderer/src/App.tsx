@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type SourceFile } from '../../shared/api'
+import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type RecentProject, type SourceFile } from '../../shared/api'
 import { NavTree } from './components/NavTree'
 import { Preview, type PreviewEvent } from './components/Preview'
 import { ProblemsPanel } from './components/ProblemsPanel'
@@ -265,6 +265,28 @@ export function App () {
     [show]
   )
 
+  // Commands from the application menu (File → Open, Open Recent, Reload, Save, Save All).
+  const activeRef = useRef(active)
+  activeRef.current = active
+  const projectRef = useRef(project)
+  projectRef.current = project
+  useEffect(
+    () =>
+      window.studio.onMenuCommand((command) => {
+        if (command.type === 'open') open(command.path)
+        else if (command.type === 'reload') projectRef.current && open(projectRef.current.playbook)
+        else if (command.type === 'save') activeRef.current && save(activeRef.current)
+        else Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)
+      }),
+    [open, save]
+  )
+
+  // Recently opened playbooks, offered on the start screen; the menu has the same list.
+  const [recent, setRecent] = useState<RecentProject[]>([])
+  useEffect(() => {
+    if (!project) window.studio.recentProjects().then(setRecent)
+  }, [project])
+
   const toggleEditing = async () => {
     const next = !editing
     setEditing(next)
@@ -296,7 +318,23 @@ export function App () {
         {cv ? (
           <NavTree tree={cv.tree} activeUrl={pageUrl} onSelect={navigate} />
         ) : (
-          !project && <p className="hint">Open an Antora playbook to start.</p>
+          !project && (
+            <>
+              <p className="hint">Open an Antora playbook to start.</p>
+              {recent.length > 0 && (
+                <div className="recent">
+                  <div className="nav-heading">Recent</div>
+                  {recent.map((r) => (
+                    <a key={r.playbook} href="#" title={r.playbook} onClick={(e) => (e.preventDefault(), open(r.playbook))}>
+                      <span className="recent-title">{r.title ?? r.playbook.split('/').pop()}</span>
+                      {/* The path is cut at its start (direction: rtl); the marks keep its slashes in place. */}
+                      <span className="recent-path">{`\u200e${r.playbook}\u200e`}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
+          )
         )}
         {cv && editing && cv.navFiles.length > 0 && (
           <div className="nav-files">

@@ -60,6 +60,16 @@ export type VisualDocument = {
   total: number
 }
 
+/** A recently opened playbook (File → Open Recent). */
+export type RecentProject = { playbook: string; title?: string }
+
+/** Commands from the application menu, carried out by the UI. */
+export type MenuCommand =
+  | { type: 'open'; path?: string }
+  | { type: 'reload' }
+  | { type: 'save' }
+  | { type: 'save-all' }
+
 export type PageEntry = { component: string; version: string; module: string; relative: string; title?: string }
 
 export interface StudioApi {
@@ -86,6 +96,10 @@ export interface StudioApi {
   /** Main asks the UI to save everything before quitting; reply with quitAfterSave(). */
   onSaveAllRequest (cb: () => void): () => void
   quitAfterSave (ok: boolean): void
+  /** Recently opened playbooks, newest first, only those that still exist. */
+  recentProjects (): Promise<RecentProject[]>
+  /** Commands from the application menu (File → Open, Open Recent, Save, ...). */
+  onMenuCommand (cb: (command: MenuCommand) => void): () => void
   /** Smoke mode only: tells the main process the preview has finished rendering. */
   smokeReady (url: string): void
   /** Smoke mode only: page the renderer should open first, if any. */

@@ -72,6 +72,12 @@ button.pressed { background: var(--active-bg); border-color: var(--accent); colo
 .nav-files .nav-heading { padding-left: 0; }
 .nav-files a { color: var(--text); text-decoration: none; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 .nav-files a:hover { color: var(--accent); }
+.recent { padding: 0 0.75rem; display: grid; gap: 0.35rem; }
+.recent .nav-heading { padding-left: 0; }
+.recent a { display: grid; text-decoration: none; color: var(--text); padding: 0.3rem 0.4rem; border-radius: 4px; }
+.recent a:hover { background: var(--panel); }
+.recent-title { font-weight: 500; }
+.recent-path { font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
 .preview { flex: 1; border: 0; width: 100%; background: Canvas; }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); }
 

@@ -1,15 +1,17 @@
-import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import { join, resolve } from 'node:path'
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { SITE_SCHEME, type PageEntry, type ProjectModel } from '../shared/api'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { SITE_SCHEME, type MenuCommand, type PageEntry, type ProjectModel, type RecentProject } from '../shared/api'
 import { openProject, projectModel, type Project } from './project'
 import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
 import { Workspace, type Change } from './workspace'
 import { visualDocument } from './visual'
+import { buildMenu } from './menu'
+import { existing, forget, readRecent, remember, writeRecent } from './recent'
 
 // Command line:
-//   --playbook=<path>     open this playbook at startup
+//   --playbook=<path>     open this playbook at startup (in smoke mode without it: capture the start screen)
 //   --smoke               open, render one page, capture a screenshot, print problems, quit
 //   --smoke-page=<url>    publication URL to render in smoke mode (default: start page)
 //   --smoke-out=<png>     screenshot path in smoke mode
@@ -18,6 +20,8 @@ import { visualDocument } from './visual'
 //                         refuses unless the page's file lies below <root> (use a scratch copy)
 //   --smoke-inplace       in smoke mode, edit the first plain paragraph directly in the preview
 //   --smoke-visual        in smoke mode, open the visual editor and bold a word through Tiptap
+//   --smoke-menu          in smoke mode, keep the recent list (use --user-data-dir=<scratch>), then
+//                         open the first File → Open Recent entry through the menu
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const smoke = process.argv.includes('--smoke')
 
@@ -43,16 +47,67 @@ const site = createSiteHandler({
   onRequest: smoke ? (url, status) => console.error(`[${status}] ${url.slice(0, 160)}`) : undefined,
 })
 
+// ---- recently opened playbooks and the application menu -------------------------------------------
+// Smoke runs neither read nor write the author's list, except the menu check (own --user-data-dir).
+const keepRecent = !smoke || process.argv.includes('--smoke-menu')
+const recentFile = join(app.getPath('userData'), 'recent-projects.json')
+let recent: RecentProject[] = []
+
+function sendMenuCommand (command: MenuCommand): void {
+  if (!mainWindow) createWindow()
+  mainWindow?.webContents.send('menu:command', command)
+}
+
+function updateMenu (): void {
+  Menu.setApplicationMenu(
+    buildMenu({
+      recent: existing(recent),
+      hasProject: !!project,
+      send: sendMenuCommand,
+      clearRecent: () => {
+        recent = []
+        if (keepRecent) writeRecent(recentFile, recent)
+        app.clearRecentDocuments()
+        updateMenu()
+      },
+    })
+  )
+}
+
+let loads = 0
+function rememberProject (opened: ProjectModel): void {
+  loads++
+  if (!keepRecent) return
+  recent = remember(recent, { playbook: opened.playbook, ...(opened.siteTitle ? { title: opened.siteTitle } : {}) })
+  writeRecent(recentFile, recent)
+  app.addRecentDocument(opened.playbook) // Dock menu (macOS), jump list (Windows)
+  updateMenu()
+}
+
+function forgetProject (playbook: string): void {
+  if (!keepRecent || !recent.some((r) => r.playbook === playbook)) return
+  recent = forget(recent, playbook)
+  writeRecent(recentFile, recent)
+  updateMenu()
+}
+
 async function load (playbookPath: string): Promise<ProjectModel> {
   const abs = resolve(playbookPath)
   drain()
-  const opened = await openProject(abs, { cacheDir: join(app.getPath('userData'), 'antora-cache') })
+  let opened: Project
+  try {
+    opened = await openProject(abs, { cacheDir: join(app.getPath('userData'), 'antora-cache') })
+  } catch (err) {
+    if (!existsSync(abs)) forgetProject(abs)
+    throw err
+  }
   await workspace?.close()
   project = opened
   workspace = new Workspace(opened)
   workspace.watch(onDiskChange)
   site.reset()
   model = projectModel(opened, abs, drain())
+  rememberProject(model)
   return model
 }
 
@@ -140,6 +195,7 @@ ipcMain.handle('project:open', async (e, playbookPath?: string) => {
   return load(path)
 })
 ipcMain.handle('project:initial', () => initial)
+ipcMain.handle('recent:list', () => existing(recent))
 ipcMain.handle('page:info', (_e, url: string) => site.pageInfo(url))
 ipcMain.handle('shell:openExternal', (_e, href: string) => {
   if (/^(https?|mailto):/.test(href)) return shell.openExternal(href)
@@ -192,6 +248,23 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
   const win = BrowserWindow.fromWebContents(e.sender)!
   const frame = win.webContents.mainFrame.frames[0]
   const report: Record<string, unknown> = {}
+  if (process.argv.includes('--smoke-menu')) {
+    const fileMenu = Menu.getApplicationMenu()?.items.find((i) => i.label === 'File')?.submenu
+    const recentItems = fileMenu?.items.find((i) => i.label === 'Open Recent')?.submenu?.items ?? []
+    if (smokeStep === 0) {
+      smokeStep++
+      report.loadsBefore = loads
+      const first = recentItems[0]
+      console.error(`[smoke] menu: clicking Open Recent → ${first?.label}`)
+      if (first?.enabled && first.label !== 'No Recent Playbooks') {
+        first.click()
+        return // the reopened project reports smoke:ready again
+      }
+    }
+    report.fileMenu = fileMenu?.items.map((i) => (i.type === 'separator' ? '—' : `${i.label}${i.accelerator ? ` (${i.accelerator})` : ''}${i.enabled ? '' : ' [disabled]'}`))
+    report.openRecent = recentItems.map((i) => i.label)
+    report.loads = loads
+  }
   if (process.argv.includes('--smoke-click-xref') && smokeStep === 0) {
     smokeStep++
     console.error(`[smoke] clicking first xref on ${url}`)
@@ -294,8 +367,18 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
   app.exit(0)
 })
 
+// macOS: a playbook chosen in the Dock's recent list or dropped on the app icon.
+let pendingOpen: string | null = null
+app.on('open-file', (e, path) => {
+  e.preventDefault()
+  if (app.isReady() && mainWindow) sendMenuCommand({ type: 'open', path })
+  else pendingOpen = path
+})
+
 app.whenReady().then(async () => {
   captureLogs()
+  if (keepRecent) recent = readRecent(recentFile)
+  updateMenu()
   protocol.handle(SITE_SCHEME, (req) => site.handle(req))
   const playbook = arg('playbook')
   if (playbook) {
@@ -307,6 +390,21 @@ app.whenReady().then(async () => {
     }
   }
   createWindow()
+  if (pendingOpen) {
+    const path = pendingOpen
+    mainWindow?.webContents.once('did-finish-load', () => sendMenuCommand({ type: 'open', path }))
+  }
+  if (smoke && !playbook) {
+    // Start screen without a project: capture it and quit.
+    mainWindow?.webContents.once('did-finish-load', () =>
+      setTimeout(async () => {
+        const out = arg('smoke-out')
+        if (out && mainWindow) writeFileSync(out, (await mainWindow.webContents.capturePage()).toPNG())
+        console.log(JSON.stringify({ smoke: 'ok', startScreen: true, screenshot: out, recent: existing(recent).length }))
+        app.exit(0)
+      }, 1500)
+    )
+  }
   if (smoke) setTimeout(() => (console.error('smoke: timeout'), app.exit(2)), 60_000)
 })
 

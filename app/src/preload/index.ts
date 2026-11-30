@@ -23,6 +23,8 @@ const api: StudioApi = {
   onFileChanged: (cb) => subscribe('file:changed', cb),
   onSaveAllRequest: (cb) => subscribe('app:save-all', cb),
   quitAfterSave: (ok) => ipcRenderer.send('app:saved-all', ok),
+  recentProjects: () => ipcRenderer.invoke('recent:list'),
+  onMenuCommand: (cb) => subscribe('menu:command', cb),
   smokeReady: (url) => ipcRenderer.send('smoke:ready', url),
   smokePage: () => ipcRenderer.invoke('smoke:page'),
 }
