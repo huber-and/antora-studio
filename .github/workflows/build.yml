@@ -1,6 +1,7 @@
 # Tests on every push and pull request; installers for macOS, Windows and Linux (chapter 7).
 # A tag v* additionally publishes the installers as a GitHub release.
-# macOS builds are unsigned for now (see app/README.md).
+# macOS builds carry an ad-hoc signature only (see app/README.md); the release notes start with
+# the install steps from .github/release-notes.md.
 
 name: Build
 
@@ -75,6 +76,10 @@ jobs:
     permissions:
       contents: write
     steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: .github/release-notes.md
+        sparse-checkout-cone-mode: false
     - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         path: installers
@@ -82,4 +87,7 @@ jobs:
     - name: Create release
       env:
         GH_TOKEN: ${{ github.token }}
-      run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --title "Antora Studio $GITHUB_REF_NAME" --generate-notes
+      # Install steps first (VERSION without the leading v), then GitHub's generated changes.
+      run: |
+        notes=$(sed "s/VERSION/${GITHUB_REF_NAME#v}/g" .github/release-notes.md)
+        gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --title "Antora Studio $GITHUB_REF_NAME" --notes "$notes" --generate-notes
