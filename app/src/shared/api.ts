@@ -70,7 +70,7 @@ export type MenuCommand =
   | { type: 'save' }
   | { type: 'save-all' }
 
-export type PageEntry = { component: string; version: string; module: string; relative: string; title?: string }
+export type PageEntry = { component: string; version: string; module: string; relative: string; title?: string; url?: string }
 
 export interface StudioApi {
   /** Opens a playbook. Without a path, asks with a file dialog. Resolves to null when cancelled. */

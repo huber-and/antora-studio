@@ -4,7 +4,8 @@ Milestones 1 and 2: open a playbook, browse the navigation tree, see pages rende
 by Antora's own pipeline (no site build), PlantUML rendered locally, problems per page; edit pages and nav files with a live
 preview of unsaved text, save atomically, follow changes on disk. *File → Open Recent* (and the
 start screen) lists the last ten playbooks; the list is kept in `recent-projects.json` in the
-application data directory.
+application data directory. *Reload Project* keeps the page shown (and its scroll position) if it
+still exists after the reload.
 
 ```bash
 npm install
@@ -17,7 +18,7 @@ npm run typecheck
 Smoke mode (headless end-to-end check, writes a screenshot, prints page info as JSON):
 
 ```bash
-npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual]
+npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual] [--smoke-reload]
 # menu check: opens File → Open Recent's first entry; keeps the list in a scratch data directory
 npx electron . --user-data-dir=/tmp/studio-data --smoke --smoke-menu --playbook=<playbook>
 # start screen (no playbook): screenshot only

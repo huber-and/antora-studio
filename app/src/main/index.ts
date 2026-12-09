@@ -20,6 +20,7 @@ import { existing, forget, readRecent, remember, writeRecent } from './recent'
 //                         refuses unless the page's file lies below <root> (use a scratch copy)
 //   --smoke-inplace       in smoke mode, edit the first plain paragraph directly in the preview
 //   --smoke-visual        in smoke mode, open the visual editor and bold a word through Tiptap
+//   --smoke-reload        in smoke mode, click File → Reload Project and report the page shown after it
 //   --smoke-menu          in smoke mode, keep the recent list (use --user-data-dir=<scratch>), then
 //                         open the first File → Open Recent entry through the menu
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
@@ -222,6 +223,7 @@ ipcMain.handle('catalog:pages', (): PageEntry[] =>
     module: p.src.module,
     relative: p.src.relative,
     title: p.asciidoc?.doctitle,
+    url: p.pub?.url,
   }))
 )
 ipcMain.handle('visual:document', (_e, path: string, text: string) => {
@@ -264,6 +266,17 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     report.fileMenu = fileMenu?.items.map((i) => (i.type === 'separator' ? '—' : `${i.label}${i.accelerator ? ` (${i.accelerator})` : ''}${i.enabled ? '' : ' [disabled]'}`))
     report.openRecent = recentItems.map((i) => i.label)
     report.loads = loads
+  }
+  if (process.argv.includes('--smoke-reload')) {
+    if (smokeStep === 0) {
+      smokeStep++
+      report.urlBefore = url
+      const item = Menu.getApplicationMenu()?.items.find((i) => i.label === 'File')?.submenu?.items.find((i) => i.label === 'Reload Project')
+      console.error(`[smoke] reload: clicking Reload Project on ${url}`)
+      item?.click()
+      return // the reloaded project reports smoke:ready again
+    }
+    report.urlAfterReload = url
   }
   if (process.argv.includes('--smoke-click-xref') && smokeStep === 0) {
     smokeStep++

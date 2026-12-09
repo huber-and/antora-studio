@@ -52,13 +52,13 @@ export function App () {
 
   const reloadPreview = useCallback(() => setReloadToken((n) => n + 1), [])
 
-  const show = useCallback((model: ProjectModel, preferredUrl?: string | null) => {
+  const show = useCallback((model: ProjectModel, preferredUrl?: string | null, scroll = 0) => {
     setProject(model)
     const start = preferredUrl ?? model.startUrl ?? null
     const cv = model.componentVersions.find((c) => start && start.startsWith(`/${c.component}/${c.version}/`)) ?? model.componentVersions[0]
     setCvKey(cv ? `${cv.version}@${cv.component}` : '')
     setPageUrl(start)
-    scrollY.current = 0
+    scrollY.current = preferredUrl ? scroll : 0
     setReloadToken((n) => n + 1)
     window.studio.pages().then(setPages)
   }, [])
@@ -244,8 +244,9 @@ export function App () {
     reloadPreview()
   }
 
+  /** Opens a playbook. `keep` is the page (and scroll position) to show again, if it still exists. */
   const open = useCallback(
-    async (path?: string) => {
+    async (path?: string, keep?: { url: string | null; scroll: number }) => {
       if (Object.values(docsRef.current).some(isDirty) && !window.confirm('Discard all unsaved changes and open another project?')) return
       setBusy(true)
       setError(null)
@@ -254,7 +255,8 @@ export function App () {
         if (model) {
           setDocs({})
           setActive(null)
-          show(model)
+          const still = keep?.url && (await window.studio.pages()).some((p) => p.url === keep.url) ? keep.url : null
+          show(model, still, keep?.scroll)
         }
       } catch (err) {
         setError(cleanError(err))
@@ -265,20 +267,26 @@ export function App () {
     [show]
   )
 
+  // Reload keeps the page shown, as far as it still exists.
+  const projectRef = useRef(project)
+  projectRef.current = project
+  const reload = useCallback(() => {
+    const model = projectRef.current
+    if (model) open(model.playbook, { url: pageUrlRef.current, scroll: scrollY.current })
+  }, [open])
+
   // Commands from the application menu (File → Open, Open Recent, Reload, Save, Save All).
   const activeRef = useRef(active)
   activeRef.current = active
-  const projectRef = useRef(project)
-  projectRef.current = project
   useEffect(
     () =>
       window.studio.onMenuCommand((command) => {
         if (command.type === 'open') open(command.path)
-        else if (command.type === 'reload') projectRef.current && open(projectRef.current.playbook)
+        else if (command.type === 'reload') reload()
         else if (command.type === 'save') activeRef.current && save(activeRef.current)
         else Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)
       }),
-    [open, save]
+    [open, reload, save]
   )
 
   // Recently opened playbooks, offered on the start screen; the menu has the same list.
@@ -302,7 +310,7 @@ export function App () {
           cvKey={cvKey}
           editing={editing}
           onOpen={() => open()}
-          onReload={() => project && open(project.playbook)}
+          onReload={reload}
           onToggleEditing={toggleEditing}
           onSelectCv={(key) => {
             setCvKey(key)
