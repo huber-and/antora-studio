@@ -73,4 +73,5 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 == Technical Debt
 
-None yet. The project is in the design phase.
+The macOS builds are only ad-hoc signed, without a Developer ID and notarization. Gatekeeper blocks
+their first start until the user allows it under _Privacy & Security_.

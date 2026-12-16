@@ -8,8 +8,8 @@ pages live without a site build, and lets you edit the source.
 
 ## Architecture documentation
 
-The arc42 documentation lives in [`architecture-docs/`](architecture-docs/) as an Antora
-project. Build it locally:
+**[Read the site](https://huber-and.github.io/antora-studio/)**. The arc42 documentation lives in [`architecture-docs/`](architecture-docs/) as an Antora
+project and is deployed to GitHub Pages on every change on `main`. Build it locally:
 
 ```bash
 cd architecture-docs

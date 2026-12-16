@@ -17,7 +17,9 @@ render these pages exactly as the generated site does, the core of the system wo
 
 [cols="1,3"]
 |===
-| Status | Design phase, no code yet
+| Status | Early release, viewer and editor (milestone 2)
+| Repository | https://github.com/huber-and/antora-studio
+| Download | https://github.com/huber-and/antora-studio/releases/latest[Latest release] for macOS, Windows and Linux
 | License | Apache License 2.0
 | Build | `npm install && npm run build` in `architecture-docs/`
 |===

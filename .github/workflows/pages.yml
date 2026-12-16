@@ -1,0 +1,68 @@
+# Builds the Antora site in architecture-docs and deploys it to GitHub Pages:
+# https://huber-and.github.io/antora-studio/
+#
+# Requires GitHub Pages to be enabled once with "GitHub Actions" as the source
+# (Settings -> Pages -> Build and deployment -> Source). Without that, the deploy
+# job fails with a "Pages site not found" error.
+
+name: Deploy Documentation
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'architecture-docs/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+# The deploy job needs these; the build job only reads the repository.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deployment finish rather than cancelling it — a half-deployed
+# Pages site is worse than a slightly stale one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: architecture-docs/package-lock.json
+
+      - name: Install Antora
+        working-directory: architecture-docs
+        run: npm ci --ignore-scripts
+
+      - name: Build the site
+        working-directory: architecture-docs
+        run: npx antora --fetch --stacktrace playbook.yml
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload the site as a Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: architecture-docs/target/docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
