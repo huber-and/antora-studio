@@ -39,7 +39,8 @@ path: Antora-Studio-0.2.0-arm64-mac.zip
   })
 })
 
-describe('bundle swap', () => {
+// The script uses macOS tools (ditto); CI runs the tests on Linux.
+describe.runIf(process.platform === 'darwin')('bundle swap', () => {
   const run = (env: Record<string, string>) => new Promise<number>((done) => spawn('/bin/sh', ['-c', SWAP_SCRIPT], { env: { ...env, PATH: '/usr/bin:/bin' } }).on('exit', (code) => done(code ?? -1)))
 
   it('replaces the bundle once the process has exited, and cleans up', async () => {
