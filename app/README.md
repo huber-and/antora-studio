@@ -10,8 +10,8 @@ still exists after the reload.
 Since 0.2: *File → Open* also takes a single `antora.yml` (a playbook for it is generated in the
 application data directory); playbooks with remote Git content sources open, their pages read
 only; *File → Run Generator Extensions* runs the playbook's Antora extensions up to
-`navigationBuilt` (off by default, ADR-7); *Edit → Find in Project* (⇧⌘F) searches the source of
-all pages and opens a hit at its line.
+`navigationBuilt` (off by default, ADR-7); *Edit → Find in Project* (⇧⌘F) searches the text of all
+pages (without AsciiDoc markup) in a dialog and opens a hit at its line.
 
 ```bash
 npm install

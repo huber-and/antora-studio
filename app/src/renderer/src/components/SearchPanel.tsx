@@ -1,65 +1,121 @@
-import { forwardRef, useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SearchResult } from '../../../shared/api'
 
 type Props = {
-  query: string
-  /** Several component versions in the project: label each hit with its version. */
+  /** Several component versions in the project: label each page with its version. */
   showVersion: boolean
   onOpen (result: SearchResult, line?: number): void
+  onClose (): void
 }
 
-/** Search field and results; while there is a query, the results take the navigation's place. */
-export const SearchField = forwardRef<HTMLInputElement, { query: string; onQuery (q: string): void }>(function SearchField ({ query, onQuery }, ref) {
-  return (
-    <div className="search-field">
-      <input
-        ref={ref}
-        type="search"
-        placeholder="Search pages (⇧⌘F)"
-        value={query}
-        onChange={(e) => onQuery(e.target.value)}
-        onKeyDown={(e) => e.key === 'Escape' && onQuery('')}
-        aria-label="Search all pages"
-      />
-    </div>
-  )
-})
+type Item = { result: SearchResult; line?: number; text?: string }
 
-export function SearchResults ({ query, showVersion, onOpen }: Props) {
+let lastQuery = ''
+
+/**
+ * Search over all pages in a dialog: type, move with ↑/↓, open with ↵ (or a click), close with
+ * Esc. Hits are shown as plain text, the way the reader sees it.
+ */
+export function SearchDialog ({ showVersion, onOpen, onClose }: Props) {
+  const [query, setQuery] = useState(lastQuery)
   const [results, setResults] = useState<SearchResult[] | null>(null)
+  const [selected, setSelected] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
+    input.current?.focus()
+    input.current?.select()
+  }, [])
+
+  useEffect(() => {
+    lastQuery = query
+    const q = query.trim()
+    if (!q) {
+      setResults(null)
+      return
+    }
     let current = true
     const timer = window.setTimeout(() => {
-      window.studio.search(query).then((r) => current && setResults(r))
-    }, 150)
+      window.studio.search(q).then((r) => {
+        if (!current) return
+        setResults(r)
+        setSelected(0)
+      })
+    }, 120)
     return () => {
       current = false
       window.clearTimeout(timer)
     }
   }, [query])
 
-  if (!results) return <div className="search-results hint">Searching…</div>
-  if (!results.length) return <div className="search-results hint">No page contains “{query}”.</div>
-  const hits = results.reduce((n, r) => n + r.matches.length, 0)
+  // One row per page and per matching line, in display order, for the keyboard.
+  const items = useMemo<Item[]>(
+    () => (results ?? []).flatMap((r) => [{ result: r }, ...r.matches.map((m) => ({ result: r, line: m.line, text: m.text }))]),
+    [results]
+  )
+
+  useEffect(() => {
+    list.current?.querySelector('.selected')?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
+
+  const choose = (item: Item | undefined) => {
+    if (!item) return
+    onClose()
+    onOpen(item.result, item.line)
+  }
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') onClose()
+    else if (e.key === 'ArrowDown') setSelected((i) => Math.min(i + 1, items.length - 1))
+    else if (e.key === 'ArrowUp') setSelected((i) => Math.max(i - 1, 0))
+    else if (e.key === 'Enter') choose(items[selected])
+    else return
+    e.preventDefault()
+  }
+
+  const q = query.trim()
+  const hits = (results ?? []).reduce((n, r) => n + r.matches.length, 0)
+  let index = -1
   return (
-    <div className="search-results">
-      <div className="nav-heading">
-        {results.length} page{results.length === 1 ? '' : 's'}, {hits} line{hits === 1 ? '' : 's'}
-      </div>
-      {results.map((r) => (
-        <div key={r.url} className="search-page">
-          <a href="#" className="search-title" onClick={(e) => (e.preventDefault(), onOpen(r))}>
-            {r.title}
-            {showVersion && <span className="search-version"> {r.component} {r.version}</span>}
-          </a>
-          {r.matches.map((m) => (
-            <a key={m.line} href="#" className="search-line" title={`Line ${m.line}`} onClick={(e) => (e.preventDefault(), onOpen(r, m.line))}>
-              <span className="search-lineno">{m.line}</span>
-              <Highlight text={m.text} query={query} />
-            </a>
-          ))}
+    <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="search-dialog" role="dialog" aria-label="Search all pages" onKeyDown={onKeyDown}>
+        <input ref={input} type="search" placeholder="Search all pages" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search all pages" />
+        <div className="search-summary">
+          {!q ? 'Words in any order, in titles and text.' : !results ? 'Searching…' : results.length ? `${results.length} page${results.length === 1 ? '' : 's'}, ${hits} line${hits === 1 ? '' : 's'} · ↑↓ ↵` : `No page contains “${q}”.`}
         </div>
-      ))}
+        <div className="search-list" ref={list}>
+          {(results ?? []).map((r) => {
+            const pageIndex = ++index
+            return (
+              <div key={r.url} className="search-page">
+                <div
+                  className={`search-title${selected === pageIndex ? ' selected' : ''}`}
+                  onMouseEnter={() => setSelected(pageIndex)}
+                  onClick={() => choose(items[pageIndex])}
+                >
+                  <Highlight text={r.title} query={q} />
+                  {showVersion && <span className="search-version">{r.component} {r.version}</span>}
+                </div>
+                {r.matches.map((m) => {
+                  const i = ++index
+                  return (
+                    <div
+                      key={m.line}
+                      className={`search-line${selected === i ? ' selected' : ''}`}
+                      onMouseEnter={() => setSelected(i)}
+                      onClick={() => choose(items[i])}
+                      title={r.path ? `Open line ${m.line} in the editor` : 'Read only'}
+                    >
+                      <Highlight text={m.text} query={q} />
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }

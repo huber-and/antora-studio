@@ -4,7 +4,7 @@ import { NavTree } from './components/NavTree'
 import { Preview, type PreviewEvent } from './components/Preview'
 import { ProblemsPanel } from './components/ProblemsPanel'
 import { ProjectBar } from './components/ProjectBar'
-import { SearchField, SearchResults } from './components/SearchPanel'
+import { SearchDialog } from './components/SearchPanel'
 import { DocTabs } from './components/DocTabs'
 import { Editor } from './editor/Editor'
 import { VisualEditor } from './editor/VisualEditor'
@@ -283,10 +283,7 @@ export function App () {
     () =>
       window.studio.onMenuCommand((command) => {
         if (command.type === 'open') open(command.path)
-        else if (command.type === 'find') {
-          searchRef.current?.focus()
-          searchRef.current?.select()
-        }
+        else if (command.type === 'find') projectRef.current && setSearching(true)
         else if (command.type === 'reload') reload()
         else if (command.type === 'save') activeRef.current && save(activeRef.current)
         else Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)
@@ -294,9 +291,8 @@ export function App () {
     [open, reload, save]
   )
 
-  // Full-text search: while there is a query, its results replace the navigation tree.
-  const [query, setQuery] = useState('')
-  const searchRef = useRef<HTMLInputElement>(null)
+  // Full-text search in a dialog (Edit → Find in Project, or the search button).
+  const [searching, setSearching] = useState(false)
   const openHit = async (r: SearchResult, line?: number) => {
     if (r.url !== pageUrlRef.current) navigate(r.url)
     if (line && r.path) {
@@ -341,10 +337,15 @@ export function App () {
             {error}
           </div>
         )}
-        {project && <SearchField ref={searchRef} query={query} onQuery={setQuery} />}
-        {project && query.trim() ? (
-          <SearchResults query={query.trim()} showVersion={project.componentVersions.length > 1} onOpen={openHit} />
-        ) : cv ? (
+        {project && (
+          <button className="search-button" onClick={() => setSearching(true)} title="Search all pages (⇧⌘F)">
+            Search pages… <kbd>⇧⌘F</kbd>
+          </button>
+        )}
+        {searching && project && (
+          <SearchDialog showVersion={project.componentVersions.length > 1} onOpen={openHit} onClose={() => setSearching(false)} />
+        )}
+        {cv ? (
           <NavTree tree={cv.tree} activeUrl={pageUrl} onSelect={navigate} />
         ) : (
           !project && (

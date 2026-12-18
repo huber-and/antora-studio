@@ -303,20 +303,29 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     smokeStep++
     smokeBusy = true
     // Types into the search field like a user (React listens to the native input event).
+    // Opens the dialog through the menu, as ⇧⌘F does.
+    Menu.getApplicationMenu()?.items.find((i) => i.label === 'Edit')?.submenu?.items.find((i) => i.label === 'Find in Project…')?.click()
+    await new Promise((r) => setTimeout(r, 300))
     await win.webContents.executeJavaScript(`(async () => {
-      const input = document.querySelector('.search-field input')
+      const input = document.querySelector('.search-dialog input')
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(searchQuery)})
       input.dispatchEvent(new Event('input', { bubbles: true }))
       await new Promise((r) => setTimeout(r, 600))
     })()`)
     report.search = await win.webContents.executeJavaScript(`({
-      heading: document.querySelector('.search-results .nav-heading')?.textContent,
+      heading: document.querySelector('.search-summary')?.textContent,
       firstPage: document.querySelector('.search-title')?.textContent,
       firstLine: document.querySelector('.search-line')?.textContent,
     })`)
-    await win.webContents.executeJavaScript(`document.querySelector('.search-line')?.click()`)
+    const shot = arg('smoke-out')
+    if (shot) writeFileSync(shot.replace(/\.png$/, '-dialog.png'), (await win.webContents.capturePage()).toPNG())
+    // ↓ to the first line hit, then ↵ (separately: React applies the selection in between).
+    const key = (k: string) => win.webContents.executeJavaScript(`document.querySelector('.search-dialog').dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true }))`)
+    await key('ArrowDown')
+    await new Promise((r) => setTimeout(r, 100))
+    await key('Enter')
     await new Promise((r) => setTimeout(r, 1500))
-    report.searchOpened = await win.webContents.executeJavaScript(`({ editor: !!document.querySelector('.cm-editor'), cursorLine: document.querySelector('.cm-activeLine')?.textContent ?? null })`)
+    report.searchOpened = await win.webContents.executeJavaScript(`({ dialogClosed: !document.querySelector('.search-dialog'), editor: !!document.querySelector('.cm-editor'), cursorLine: document.querySelector('.cm-activeLine')?.textContent ?? null })`)
     smokeBusy = false
   }
   if (process.argv.includes('--smoke-reload')) {
