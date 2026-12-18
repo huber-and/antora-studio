@@ -328,7 +328,7 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     await new Promise((r) => setTimeout(r, 100))
     await key('Enter')
     await new Promise((r) => setTimeout(r, 1500))
-    report.searchOpened = await win.webContents.executeJavaScript(`({ dialogClosed: !document.querySelector('.search-dialog'), editor: !!document.querySelector('.cm-editor'), cursorLine: document.querySelector('.cm-activeLine')?.textContent ?? null })`)
+    report.searchOpened = await win.webContents.executeJavaScript(`({ dialogClosed: !document.querySelector('.search-dialog'), page: document.querySelector('.nav-item.active')?.textContent ?? null, editor: !!document.querySelector('.cm-editor'), cursorLine: document.querySelector('.cm-activeLine')?.textContent ?? null })`)
     smokeBusy = false
   }
   if (process.argv.includes('--smoke-reload')) {

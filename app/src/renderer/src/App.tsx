@@ -295,8 +295,8 @@ export function App () {
   const [searching, setSearching] = useState(false)
   const openHit = async (r: SearchResult, line?: number) => {
     if (r.url !== pageUrlRef.current) navigate(r.url)
-    if (line && r.path) {
-      setEditing(true)
+    // Shows the page. Only if the editor is already open, it also moves to the line.
+    if (line && r.path && editing) {
       await openDoc(r.path)
       setGotoLine((g) => ({ line, n: (g?.n ?? 0) + 1 }))
     }

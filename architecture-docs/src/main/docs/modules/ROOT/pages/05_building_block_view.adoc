@@ -69,8 +69,8 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Full-text search over all pages, with the editor's unsaved text instead of the file where there
   is one (R10). It searches and returns the readable text of each source line: markup, macro
   syntax and xref targets are removed, and lines without text (attributes, comments, delimiters,
-  directives) are skipped. Line numbers stay those of the source, so a hit opens the editor at
-  its line. The UI shows the results in a dialog (⇧⌘F).
+  directives) are skipped. A hit shows its page; with the editor open, it also moves the editor to
+  the hit's line (line numbers stay those of the source). The UI shows the results in a dialog (⇧⌘F).
 
 | `visual`
 | Prepares a page for the visual editor with tiptap-asciidoc and renders its islands with Antora's

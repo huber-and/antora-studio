@@ -105,7 +105,7 @@ export function SearchDialog ({ showVersion, onOpen, onClose }: Props) {
                       className={`search-line${selected === i ? ' selected' : ''}`}
                       onMouseEnter={() => setSelected(i)}
                       onClick={() => choose(items[i])}
-                      title={r.path ? `Open line ${m.line} in the editor` : 'Read only'}
+                      title={`Line ${m.line}`}
                     >
                       <Highlight text={m.text} query={q} />
                     </div>
