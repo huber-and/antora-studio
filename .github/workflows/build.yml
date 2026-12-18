@@ -5,12 +5,22 @@
 
 name: Build
 
+# Changes that only touch the documentation skip this workflow; pages.yml publishes them. GitHub
+# does not evaluate path filters for tag pushes, so a release tag always builds.
 on:
   push:
     branches: [ "main" ]
     tags: [ "v*" ]
+    paths-ignore:
+      - 'architecture-docs/**'
+      - '**/*.md'
+      - '.github/workflows/pages.yml'
   pull_request:
     branches: [ "main" ]
+    paths-ignore:
+      - 'architecture-docs/**'
+      - '**/*.md'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
