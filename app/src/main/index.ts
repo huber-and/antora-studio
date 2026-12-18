@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
+import { runSelfAsNode } from './node-children'
 import { join, resolve } from 'node:path'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { SITE_SCHEME, type MenuCommand, type PageEntry, type ProjectModel, type RecentProject } from '../shared/api'
@@ -27,6 +28,8 @@ import { existing, forget, readRecent, remember, writeRecent } from './recent'
 //                         without it the saved menu setting applies (smoke runs: off)
 //   --smoke-menu          in smoke mode, keep the recent list (use --user-data-dir=<scratch>), then
 //                         open the first File → Open Recent entry through the menu
+runSelfAsNode() // before any extension can start process.execPath (see node-children.ts)
+
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const smoke = process.argv.includes('--smoke')
 

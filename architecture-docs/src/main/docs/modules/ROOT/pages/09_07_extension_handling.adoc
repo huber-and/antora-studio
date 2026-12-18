@@ -27,6 +27,12 @@ add "last updated" data or mark issue keys for publishing. All of them assume a 
 * Generator extensions are not run. The project view lists them so the author knows they are
   being skipped.
 
+* Extensions that start `process.execPath` as a Node.js child process get
+  `ELECTRON_RUN_AS_NODE=1` for it. `asciidoctor-kroki` does this through `unxhr` for every
+  diagram it fetches (`kroki-fetch-diagram`). Inside Electron, `process.execPath` is the
+  application, so before 0.2 each fetched diagram started a second Antora Studio instance and the
+  first one waited for it.
+
 *Consequences*: Rendering matches the site for everything an Asciidoctor extension contributes
 (R5). Content added or changed by generator extensions (for example pages created at
 `contentClassified`) does not appear. The spike confirmed this on real projects: project A's
