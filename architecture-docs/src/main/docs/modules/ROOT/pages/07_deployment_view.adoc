@@ -61,10 +61,16 @@ linker signature while the bundle is not sealed, so the ad-hoc signature is the 
 | The author's working tree. Antora Studio reads it and writes only saved files.
 
 | Application data directory
-| Settings (`settings.json`), recent projects (`recent-projects.json`), Antora's cache
+| Settings (`settings.json`: update check, reopen the last project, appearance, editor font
+  size, line wrapping and default editor, Kroki server override, generator extensions), recent projects (`recent-projects.json`), Antora's cache
   (`antora-cache/`, clones of remote content sources) and playbooks generated for a single
   `antora.yml` (`generated-playbooks/`). No cache of generated HTML.
 |===
+
+Release assets carry names without spaces (`Antora-Studio-<version>-…`) and come with update
+metadata (`latest.yml`, `latest-mac.yml`, `latest-linux.yml`, each with SHA-512 checksums), which
+electron-builder writes and the release job uploads. The update check uses them
+(xref:09_12_updates.adoc[ADR-12]).
 
 NOTE: Antora's own Git cache (`runtime.cache_dir`) is redirected to the application data
 directory (ADR-2). It holds clones of remote content sources (R8); for local sources Antora only

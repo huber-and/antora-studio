@@ -13,6 +13,11 @@ only; *File → Run Generator Extensions* runs the playbook's Antora extensions 
 `navigationBuilt` (off by default, ADR-7); *Edit → Find in Project* (⇧⌘F) searches the text of all
 pages (without AsciiDoc markup) in a dialog and shows the page of a hit (with the editor open, at its line).
 
+Settings (*Antora Studio → Settings…*, ⌘, on macOS; *File → Settings…* elsewhere): reopen the last
+project, appearance, editor font size, line wrapping and default editor, a Kroki server override,
+generator extensions, and the update check (asked once at the first start; *Check for Updates…*
+in the app or Help menu). Updates are installed only after consent (ADR-12).
+
 ```bash
 npm install
 npm run dev -- -- --playbook=/path/to/local-playbook.yml   # development, hot reload
@@ -24,7 +29,7 @@ npm run typecheck
 Smoke mode (headless end-to-end check, writes a screenshot, prints page info as JSON):
 
 ```bash
-npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual] [--smoke-reload] [--smoke-search=<query>] [--generator-extensions]
+npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual] [--smoke-reload] [--smoke-search=<query>] [--smoke-settings] [--generator-extensions]
 # menu check: opens File → Open Recent's first entry; keeps the list in a scratch data directory
 npx electron . --user-data-dir=/tmp/studio-data --smoke --smoke-menu --playbook=<playbook>
 # start screen (no playbook): screenshot only

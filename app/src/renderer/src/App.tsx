@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type RecentProject, type SearchResult, type SourceFile } from '../../shared/api'
+import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type RecentProject, type SearchResult, type Settings, type SourceFile } from '../../shared/api'
 import { NavTree } from './components/NavTree'
 import { Preview, type PreviewEvent } from './components/Preview'
 import { ProblemsPanel } from './components/ProblemsPanel'
 import { ProjectBar } from './components/ProjectBar'
 import { SearchDialog } from './components/SearchPanel'
+import { SettingsDialog } from './components/SettingsDialog'
 import { DocTabs } from './components/DocTabs'
 import { Editor } from './editor/Editor'
 import { VisualEditor } from './editor/VisualEditor'
@@ -284,12 +285,27 @@ export function App () {
       window.studio.onMenuCommand((command) => {
         if (command.type === 'open') open(command.path)
         else if (command.type === 'find') projectRef.current && setSearching(true)
+        else if (command.type === 'settings') setShowSettings(true)
         else if (command.type === 'reload') reload()
         else if (command.type === 'save') activeRef.current && save(activeRef.current)
         else Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)
       }),
     [open, reload, save]
   )
+
+  // Settings: loaded once, then kept current by the main process.
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
+  useEffect(() => {
+    window.studio.getSettings().then((s) => {
+      setSettings(s)
+      setVisual(s.defaultEditor === 'visual')
+    })
+    return window.studio.onSettingsChanged(setSettings)
+  }, [])
+  useEffect(() => {
+    if (settings) document.documentElement.style.setProperty('--editor-font-size', `${settings.editorFontSize}px`)
+  }, [settings?.editorFontSize])
 
   // Full-text search in a dialog (Edit → Find in Project, or the search button).
   const [searching, setSearching] = useState(false)
@@ -338,6 +354,7 @@ export function App () {
             {error}
           </div>
         )}
+        {showSettings && settings && <SettingsDialog settings={settings} onClose={() => setShowSettings(false)} />}
         {searching && project && (
           <SearchDialog showVersion={project.componentVersions.length > 1} onOpen={openHit} onClose={() => setSearching(false)} />
         )}
@@ -426,6 +443,7 @@ export function App () {
                   context={activeContext}
                   pages={pages}
                   gotoLine={gotoLine}
+                  lineWrapping={settings?.lineWrapping ?? true}
                   onCursorLine={(line) => {
                     if (activeDoc.file.url !== pageUrl) return
                     if (revealTimer.current) window.clearTimeout(revealTimer.current)

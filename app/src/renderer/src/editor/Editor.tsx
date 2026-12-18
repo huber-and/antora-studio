@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { EditorState } from '@codemirror/state'
+import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search'
@@ -21,7 +21,11 @@ type Props = {
   /** Move the cursor to this 1-based line and focus; `n` changes per request. */
   gotoLine?: { line: number; n: number }
   onCursorLine? (line: number): void
+  /** Settings: soft-wrap long lines. */
+  lineWrapping?: boolean
 }
+
+const wrapping = new Compartment()
 
 const highlight = HighlightStyle.define([
   { tag: t.heading1, fontWeight: '700', fontSize: '1.25em' },
@@ -41,7 +45,7 @@ const highlight = HighlightStyle.define([
 ])
 
 const theme = EditorView.theme({
-  '&': { height: '100%', fontSize: '13px', backgroundColor: 'var(--bg)', color: 'var(--text)' },
+  '&': { height: '100%', fontSize: 'var(--editor-font-size, 13px)', backgroundColor: 'var(--bg)', color: 'var(--text)' },
   '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: '1.55' },
   '.cm-gutters': { backgroundColor: 'var(--panel)', color: 'var(--muted)', borderRight: '1px solid var(--line)' },
   '.cm-activeLine': { backgroundColor: 'rgba(127, 127, 127, 0.08)' },
@@ -64,7 +68,7 @@ function xrefCompletion (getPages: () => PageEntry[], getContext: () => Props['c
   }
 }
 
-export function Editor ({ docKey, text, onChange, onSave, context, pages, gotoLine, onCursorLine }: Props) {
+export function Editor ({ docKey, text, onChange, onSave, context, pages, gotoLine, onCursorLine, lineWrapping = true }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const latest = useRef({ onChange, onSave, pages, context, onCursorLine })
@@ -79,7 +83,7 @@ export function Editor ({ docKey, text, onChange, onSave, context, pages, gotoLi
         drawSelection(),
         highlightActiveLine(),
         highlightSelectionMatches(),
-        EditorView.lineWrapping,
+        wrapping.of(lineWrapping ? EditorView.lineWrapping : []),
         asciidoc,
         syntaxHighlighting(highlight),
         theme,
@@ -105,6 +109,10 @@ export function Editor ({ docKey, text, onChange, onSave, context, pages, gotoLi
     // A new document gets a fresh editor; `text` changes from typing must not recreate it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docKey])
+
+  useEffect(() => {
+    view.current?.dispatch({ effects: wrapping.reconfigure(lineWrapping ? EditorView.lineWrapping : []) })
+  }, [lineWrapping, docKey])
 
   // External replacement of the text (reload from disk) without recreating the editor.
   useEffect(() => {

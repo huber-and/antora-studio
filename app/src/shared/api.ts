@@ -68,6 +68,32 @@ export type VisualDocument = {
 export type RecentProject = { playbook: string; title?: string }
 
 /** Commands from the application menu, carried out by the UI. */
+/** Application settings (File → Settings / Antora Studio → Settings), kept in settings.json. */
+export type Settings = {
+  /** Look for a new version at start: ask once, then on or off. */
+  updateCheck: 'ask' | 'on' | 'off'
+  /** Open the most recent project again at start. */
+  reopenLastProject: boolean
+  theme: 'system' | 'light' | 'dark'
+  /** Source editor font size in pixels. */
+  editorFontSize: number
+  /** Soft-wrap long lines in the source editor. */
+  lineWrapping: boolean
+  /** Editor shown first when a page is opened for editing. */
+  defaultEditor: 'source' | 'visual'
+  /** Overrides the playbook's kroki-server-url (for example a local Kroki container); empty: the playbook's. */
+  krokiServerUrl: string
+  /** Run the playbook's generator extensions up to navigationBuilt (ADR-7). */
+  generatorExtensions: boolean
+}
+
+/** State of the update check, shown in the settings dialog. */
+export type UpdateStatus =
+  | { state: 'idle' | 'checking' | 'current' }
+  | { state: 'available' | 'downloading' | 'ready'; version: string; progress?: number }
+  | { state: 'manual'; version: string; url: string }
+  | { state: 'error'; message: string }
+
 /** One page with search hits; `matches` are source lines (1-based). */
 export type SearchResult = {
   url: string
@@ -82,6 +108,7 @@ export type MenuCommand =
   | { type: 'open'; path?: string }
   | { type: 'reload' }
   | { type: 'find' }
+  | { type: 'settings' }
   | { type: 'save' }
   | { type: 'save-all' }
 
@@ -106,6 +133,15 @@ export interface StudioApi {
   pages (): Promise<PageEntry[]>
   /** Full-text search over all pages' AsciiDoc source, unsaved text included. */
   search (query: string): Promise<SearchResult[]>
+  getSettings (): Promise<Settings>
+  /** Changes settings; resolves to the settings now in effect. */
+  setSettings (changes: Partial<Settings>): Promise<Settings>
+  onSettingsChanged (cb: (settings: Settings) => void): () => void
+  appVersion (): Promise<string>
+  /** Looks for a new version now and offers it. */
+  checkForUpdates (): Promise<void>
+  updateStatus (): Promise<UpdateStatus>
+  onUpdateStatus (cb: (status: UpdateStatus) => void): () => void
   /** Tells the main process whether there are unsaved changes (asked on quit). */
   setDirty (dirty: boolean): void
   onProjectUpdated (cb: (model: ProjectModel) => void): () => void

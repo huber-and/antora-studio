@@ -18,6 +18,7 @@
 ** xref:09_09_local_plantuml.adoc[]
 ** xref:09_10_react.adoc[]
 ** xref:09_11_visual_editing.adoc[]
+** xref:09_12_updates.adoc[]
 * xref:10_quality_requirements.adoc[]
 * xref:11_technical_risks.adoc[]
 * xref:12_glossary.adoc[]

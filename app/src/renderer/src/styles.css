@@ -42,6 +42,18 @@ select { width: 100%; background: var(--bg); border: 1px solid var(--line); bord
 
 .nav-tree { flex: 1; overflow: auto; padding: 0.5rem 0.25rem 1rem; }
 .dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.25); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; z-index: 100; }
+.settings-dialog { width: min(560px, 92vw); max-height: 80vh; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); padding: 0 1.1rem 1rem; }
+.settings-dialog header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--bg); padding: 0.8rem 0 0.4rem; }
+.settings-dialog h2 { font-size: 15px; margin: 0; }
+.settings-dialog h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 1rem 0 0.4rem; }
+.settings-dialog .row { display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0; }
+.settings-dialog .row.stacked { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+.settings-dialog .row select { width: auto; margin-left: auto; }
+.settings-dialog .row input[type=number] { width: 4.5rem; margin-left: auto; }
+.settings-dialog .row > button { margin-left: auto; }
+.settings-dialog input[type=url], .settings-dialog input[type=number] { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0.25rem 0.4rem; }
+.settings-dialog input.invalid { border-color: var(--error); }
+.settings-dialog .hint { display: block; padding: 0 0 0.25rem; color: var(--muted); font-size: 12px; }
 .search-dialog { width: min(720px, 90vw); max-height: 70vh; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
 .search-dialog input { font-family: inherit; font-size: 15px; color: inherit; background: var(--bg); border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0.9rem; outline: none; }
 .search-summary { color: var(--muted); font-size: 12px; padding: 0.35rem 0.9rem; border-bottom: 1px solid var(--line); }

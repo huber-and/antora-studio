@@ -9,6 +9,7 @@ type Options = {
   hasProject: boolean
   generatorExtensions: boolean
   toggleGeneratorExtensions (): void
+  checkForUpdates (): void
   send (command: MenuCommand): void
   clearRecent (): void
 }
@@ -21,7 +22,7 @@ export function recentLabel (r: RecentProject): string {
   return (r.title ? `${r.title} — ${path}` : path).replace(/&/g, '&&')
 }
 
-export function buildMenu ({ recent, hasProject, generatorExtensions, toggleGeneratorExtensions, send, clearRecent }: Options): Menu {
+export function buildMenu ({ recent, hasProject, generatorExtensions, toggleGeneratorExtensions, checkForUpdates, send, clearRecent }: Options): Menu {
   const mac = process.platform === 'darwin'
   const openRecent: MenuItemConstructorOptions[] = recent.length
     ? [
@@ -42,13 +43,32 @@ export function buildMenu ({ recent, hasProject, generatorExtensions, toggleGene
       { type: 'separator' },
       { label: 'Save', accelerator: 'CmdOrCtrl+S', enabled: hasProject, click: () => send({ type: 'save' }) },
       { label: 'Save All', accelerator: 'CmdOrCtrl+Alt+S', enabled: hasProject, click: () => send({ type: 'save-all' }) },
+      ...(mac ? [] : [{ type: 'separator' }, { label: 'Settings…', accelerator: 'Ctrl+,', click: () => send({ type: 'settings' }) }] as MenuItemConstructorOptions[]),
       { type: 'separator' },
       mac ? { role: 'close' } : { role: 'quit' },
     ],
   }
 
   const template: MenuItemConstructorOptions[] = [
-    ...(mac ? [{ role: 'appMenu' } as MenuItemConstructorOptions] : []),
+    ...(mac
+      ? [{
+          label: app.name,
+          submenu: [
+            { role: 'about' },
+            { label: 'Check for Updates…', click: checkForUpdates },
+            { type: 'separator' },
+            { label: 'Settings…', accelerator: 'Cmd+,', click: () => send({ type: 'settings' }) },
+            { type: 'separator' },
+            { role: 'services' },
+            { type: 'separator' },
+            { role: 'hide' },
+            { role: 'hideOthers' },
+            { role: 'unhide' },
+            { type: 'separator' },
+            { role: 'quit' },
+          ],
+        } as MenuItemConstructorOptions]
+      : []),
     file,
     {
       label: 'Edit',
@@ -76,6 +96,7 @@ export function buildMenu ({ recent, hasProject, generatorExtensions, toggleGene
       ],
     },
     { role: 'windowMenu' },
+    ...(mac ? [] : [{ label: 'Help', submenu: [{ label: 'Check for Updates…', click: checkForUpdates }, { role: 'about' }] } as MenuItemConstructorOptions]),
   ]
   return Menu.buildFromTemplate(template)
 }

@@ -13,7 +13,11 @@ files:
 asarUnpack:
   # Read as files at runtime (preview assets); unpacked so they are plain files on every platform.
   - resources/**
+# File names without spaces: GitHub turns a space in a release asset into a dot, and the update
+# metadata must name the asset exactly.
+artifactName: Antora-Studio-${version}-${arch}.${ext}
 mac:
+  artifactName: Antora-Studio-${version}-${arch}-mac.${ext}
   category: public.app-category.developer-tools
   target: [dmg, zip]
   # Ad-hoc signature ("-"): no certificate, but a sealed bundle. Apple Silicon refuses unsigned or
@@ -24,11 +28,24 @@ mac:
   hardenedRuntime: false
 win:
   target: [nsis, portable]
+portable:
+  artifactName: Antora-Studio-${version}-portable.${ext}
 nsis:
+  artifactName: Antora-Studio-Setup-${version}.${ext}
   oneClick: false
   allowToChangeInstallationDirectory: true
+appImage:
+  artifactName: Antora-Studio-${version}-${arch}.${ext}
+deb:
+  artifactName: antora-studio_${version}_${arch}.${ext}
 linux:
   target: [AppImage, deb]
   category: Development
   maintainer: Andreas Huber <60734604+huber-and@users.noreply.github.com>
-publish: null
+# Update metadata (latest.yml, latest-mac.yml, latest-linux.yml with SHA-512) for the update check;
+# the CI builds with --publish never, and the release job uploads the files (chapter 7).
+publish:
+  provider: github
+  owner: huber-and
+  repo: antora-studio
+  releaseType: release

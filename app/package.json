@@ -23,13 +23,14 @@
     "@antora/logger": "3.2.3",
     "@antora/navigation-builder": "3.2.3",
     "@antora/playbook-builder": "3.2.3",
+    "@antora/site-generator": "3.2.3",
     "@asciidoctor/tabs": "1.0.0-beta.6",
     "@plantuml/core": "1.2026.10",
     "asciidoctor-kroki": "0.18.2",
-    "chokidar": "6.0.0"
+    "chokidar": "6.0.0",
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "@antora/site-generator": "3.2.3",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",

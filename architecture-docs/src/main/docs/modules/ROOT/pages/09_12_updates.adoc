@@ -1,0 +1,39 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[adr-12]]
+= 9.12 ADR-12: Update check with consent, own installer on macOS
+
+*Status*: accepted (0.2)
+
+*Context*: New versions are published as GitHub releases. Authors should get them without
+visiting the release page, but nothing should be downloaded or installed behind their back, the
+same rule as in NabuEdit. The standard for Electron is `electron-updater` (6.8.11, MIT). On macOS
+it hands the installation to Squirrel.Mac, which accepts only an update signed with the same
+Developer ID as the running app. Antora Studio is signed ad hoc (chapter 7), so Squirrel.Mac
+would reject every update.
+
+*Decision*:
+
+* At the first start the app asks whether it may look for new versions at every start (setting
+  `updateCheck`: ask, on, off; also in the settings dialog). *Check for Updates…* is always
+  available. The check asks the GitHub API for the latest release and compares versions.
+* A new version is offered in a dialog. Only after *Download and Install* is anything
+  downloaded; it is installed when the app restarts or quits. Unsaved changes are asked for first,
+  as on every quit.
+* macOS: the app downloads the zip named in `latest-mac.yml`, checks its SHA-512, unpacks it and
+  checks the bundle's signature (`codesign --verify --deep --strict`), identifier and version.
+  When the app has quit, a small shell script replaces the bundle and puts the old one back if
+  that fails.
+* Windows installer (NSIS) and Linux AppImage: `electron-updater`, which checks the SHA-512 from
+  `latest.yml` / `latest-linux.yml` and installs on quit.
+* Portable exe, deb package and copies that cannot replace themselves (for example started from
+  a translocated path) are pointed to the release page.
+* Release assets get names without spaces (`Antora-Studio-…`), because GitHub turns a space into
+  a dot and the update metadata must name the asset exactly.
+
+*Consequences*: Updates work on all three platforms without a code signing certificate. The
+integrity check is the SHA-512 in the release's metadata, which is only as trustworthy as the
+GitHub release itself; a Developer ID (and then Squirrel.Mac) would add a signature from a known
+publisher. The update path can only be tested end to end once two releases with it exist (0.2.0
+and its successor); until then the pieces are tested separately (version order, metadata,
+bundle swap on scratch directories, the check against the real GitHub API).

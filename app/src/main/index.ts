@@ -1,8 +1,10 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, protocol, shell } from 'electron'
 import { runSelfAsNode } from './node-children'
 import { join, resolve } from 'node:path'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { SITE_SCHEME, type MenuCommand, type PageEntry, type ProjectModel, type RecentProject } from '../shared/api'
+import { SITE_SCHEME, type MenuCommand, type PageEntry, type ProjectModel, type RecentProject, type Settings, type UpdateStatus } from '../shared/api'
+import { normalise, projectAttributes, readSettings, writeSettings, DEFAULT_SETTINGS } from './settings'
+import { Updater } from './updates'
 import { openProject, projectModel, type Project } from './project'
 import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
@@ -23,6 +25,7 @@ import { existing, forget, readRecent, remember, writeRecent } from './recent'
 //   --smoke-inplace       in smoke mode, edit the first plain paragraph directly in the preview
 //   --smoke-visual        in smoke mode, open the visual editor and bold a word through Tiptap
 //   --smoke-search=<q>    in smoke mode, search all pages and open the first hit at its line
+//   --smoke-settings      in smoke mode, check for updates (no dialog), open the settings, change the font size
 //   --smoke-reload        in smoke mode, click File → Reload Project and report the page shown after it
 //   --generator-extensions  run the playbook's generator extensions up to navigationBuilt (ADR-7);
 //                         without it the saved menu setting applies (smoke runs: off)
@@ -61,22 +64,52 @@ const keepRecent = !smoke || process.argv.includes('--smoke-menu')
 const recentFile = join(app.getPath('userData'), 'recent-projects.json')
 let recent: RecentProject[] = []
 
-// Application settings (menu checkboxes), kept next to the recent list.
+// Application settings (settings dialog, menu checkboxes), kept next to the recent list. Smoke
+// runs use the defaults and never write them.
 const settingsFile = join(app.getPath('userData'), 'settings.json')
-type Settings = { generatorExtensions: boolean }
-function readSettings (): Settings {
-  try {
-    const s = JSON.parse(readFileSync(settingsFile, 'utf8'))
-    return { generatorExtensions: s?.generatorExtensions === true }
-  } catch {
-    return { generatorExtensions: false }
-  }
-}
-let settings: Settings = smoke ? { generatorExtensions: false } : readSettings()
+let settings: Settings = smoke ? { ...DEFAULT_SETTINGS, updateCheck: 'off', reopenLastProject: false } : readSettings(settingsFile)
 if (process.argv.includes('--generator-extensions')) settings.generatorExtensions = true
-function saveSettings (): void {
-  if (smoke) return
-  writeFileSync(settingsFile, JSON.stringify(settings, null, 2))
+
+/** Applies changed settings: saves them, updates theme and menu, reloads the project if needed. */
+function changeSettings (changes: Partial<Settings>): Settings {
+  const before = settings
+  settings = normalise({ ...settings, ...changes }, settings)
+  if (!smoke) writeSettings(settingsFile, settings)
+  nativeTheme.themeSource = settings.theme
+  updateMenu()
+  mainWindow?.webContents.send('settings:changed', settings)
+  const affectsProject = before.krokiServerUrl !== settings.krokiServerUrl || before.generatorExtensions !== settings.generatorExtensions
+  if (affectsProject && model) sendMenuCommand({ type: 'reload' })
+  return settings
+}
+
+// ---- updates ----------------------------------------------------------------------------------------
+const updater = new Updater({
+  status: (s: UpdateStatus) => mainWindow?.webContents.send('update:status', s),
+  progress: (fraction) => mainWindow?.setProgressBar(fraction ?? -1),
+  ask: async (message, detail, buttons) => {
+    const opts = { type: 'info' as const, message, detail, buttons, defaultId: 0, cancelId: buttons.length - 1 }
+    return (mainWindow ? await dialog.showMessageBox(mainWindow, opts) : await dialog.showMessageBox(opts)).response
+  },
+  openExternal: (url) => void shell.openExternal(url),
+  quit: () => app.quit(),
+})
+
+/** At start, as NabuEdit does: ask once whether to look for updates, then follow the setting. */
+async function updatesAtStart (): Promise<void> {
+  if (smoke || !app.isPackaged) return
+  if (settings.updateCheck === 'ask') {
+    const { response } = await dialog.showMessageBox(mainWindow!, {
+      type: 'question',
+      message: 'Look for a new version of Antora Studio at every start?',
+      detail: 'The app asks GitHub for the latest release. Nothing is downloaded or installed without your consent. You can change this in the settings.',
+      buttons: ['Yes', 'No'],
+      defaultId: 0,
+      cancelId: 1,
+    })
+    changeSettings({ updateCheck: response === 0 ? 'on' : 'off' })
+  }
+  if (settings.updateCheck === 'on') await updater.check(false)
 }
 
 function sendMenuCommand (command: MenuCommand): void {
@@ -90,12 +123,8 @@ function updateMenu (): void {
       recent: existing(recent),
       hasProject: !!project,
       generatorExtensions: settings.generatorExtensions,
-      toggleGeneratorExtensions: () => {
-        settings = { ...settings, generatorExtensions: !settings.generatorExtensions }
-        saveSettings()
-        updateMenu()
-        if (model) sendMenuCommand({ type: 'reload' })
-      },
+      toggleGeneratorExtensions: () => changeSettings({ generatorExtensions: !settings.generatorExtensions }),
+      checkForUpdates: () => void updater.check(true),
       send: sendMenuCommand,
       clearRecent: () => {
         recent = []
@@ -129,7 +158,11 @@ async function load (playbookPath: string): Promise<ProjectModel> {
   drain()
   let opened: Project
   try {
-    opened = await openProject(abs, { cacheDir: join(app.getPath('userData'), 'antora-cache'), generatorExtensions: settings.generatorExtensions })
+    opened = await openProject(abs, {
+      cacheDir: join(app.getPath('userData'), 'antora-cache'),
+      generatorExtensions: settings.generatorExtensions,
+      attributes: projectAttributes(settings),
+    })
   } catch (err) {
     if (!existsSync(abs)) forgetProject(abs)
     throw err
@@ -228,6 +261,11 @@ ipcMain.handle('project:open', async (e, playbookPath?: string) => {
   return load(path)
 })
 ipcMain.handle('project:initial', () => initial)
+ipcMain.handle('settings:get', () => settings)
+ipcMain.handle('settings:set', (_e, changes: Partial<Settings>) => changeSettings(changes ?? {}))
+ipcMain.handle('app:version', () => app.getVersion())
+ipcMain.handle('update:check', () => updater.check(true))
+ipcMain.handle('update:status', () => updater.current())
 ipcMain.handle('recent:list', () => existing(recent))
 ipcMain.handle('page:info', (_e, url: string) => site.pageInfo(url))
 ipcMain.handle('shell:openExternal', (_e, href: string) => {
@@ -300,6 +338,29 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     report.fileMenu = fileMenu?.items.map((i) => (i.type === 'separator' ? '—' : `${i.label}${i.accelerator ? ` (${i.accelerator})` : ''}${i.enabled ? '' : ' [disabled]'}`))
     report.openRecent = recentItems.map((i) => i.label)
     report.loads = loads
+  }
+  if (process.argv.includes('--smoke-settings') && smokeStep === 0) {
+    smokeStep++
+    smokeBusy = true
+    await updater.check(false)
+    report.updateStatus = updater.current()
+    report.generatorEvents = project?.generatorExtensions
+    Menu.getApplicationMenu()?.items[0]?.submenu?.items.find((i) => i.label === 'Settings…')?.click()
+    await new Promise((r) => setTimeout(r, 400))
+    await win.webContents.executeJavaScript(`(() => {
+      const font = document.querySelector('.settings-dialog input[type=number]')
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(font, '16')
+      font.dispatchEvent(new Event('input', { bubbles: true }))
+    })()`)
+    await new Promise((r) => setTimeout(r, 300))
+    report.settingsDialog = await win.webContents.executeJavaScript(`({
+      sections: [...document.querySelectorAll('.settings-dialog h3')].map((h) => h.textContent),
+      fontVariable: getComputedStyle(document.documentElement).getPropertyValue('--editor-font-size'),
+    })`)
+    report.settings = settings
+    const shot = arg('smoke-out')
+    if (shot) writeFileSync(shot.replace(/\.png$/, '-settings.png'), (await win.webContents.capturePage()).toPNG())
+    smokeBusy = false
   }
   const searchQuery = arg('smoke-search')
   if (searchQuery && smokeStep === 0) {
@@ -454,6 +515,7 @@ app.on('open-file', (e, path) => {
 
 app.whenReady().then(async () => {
   captureLogs()
+  nativeTheme.themeSource = settings.theme
   if (keepRecent) recent = readRecent(recentFile)
   updateMenu()
   protocol.handle(SITE_SCHEME, (req) => site.handle(req))
@@ -467,8 +529,13 @@ app.whenReady().then(async () => {
     }
   }
   createWindow()
-  if (pendingOpen) {
-    const path = pendingOpen
+  mainWindow?.webContents.once('did-finish-load', () => void updatesAtStart().catch((err) => console.error('update check', err)))
+  // Setting "reopen last project": the most recent playbook that still exists, unless the command
+  // line or a file opened from the Finder names one. Opened like File → Open Recent, so the window
+  // shows at once and the UI reports progress and errors.
+  const lastProject = !smoke && !playbook && settings.reopenLastProject ? existing(recent)[0]?.playbook : undefined
+  if (pendingOpen ?? lastProject) {
+    const path = (pendingOpen ?? lastProject)!
     mainWindow?.webContents.once('did-finish-load', () => sendMenuCommand({ type: 'open', path }))
   }
   if (smoke && !playbook) {
@@ -488,4 +555,5 @@ app.whenReady().then(async () => {
 app.on('before-quit', () => {
   workspace?.close()
 })
+app.on('will-quit', () => updater.installOnQuit())
 app.on('window-all-closed', () => app.quit())
