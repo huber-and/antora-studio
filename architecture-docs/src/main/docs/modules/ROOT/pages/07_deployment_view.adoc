@@ -61,9 +61,11 @@ linker signature while the bundle is not sealed, so the ad-hoc signature is the 
 | The author's working tree. Antora Studio reads it and writes only saved files.
 
 | Application data directory
-| Settings (recent projects, Kroki URL override, editor preferences). No copies of content and no
-  cache of generated HTML.
+| Settings (`settings.json`), recent projects (`recent-projects.json`), Antora's cache
+  (`antora-cache/`, clones of remote content sources) and playbooks generated for a single
+  `antora.yml` (`generated-playbooks/`). No cache of generated HTML.
 |===
 
-NOTE: Antora's own Git cache (`runtime.cache_dir`) is only used for remote content sources, which
-are out of scope for the first version. For local sources nothing is cached.
+NOTE: Antora's own Git cache (`runtime.cache_dir`) is redirected to the application data
+directory (ADR-2). It holds clones of remote content sources (R8); for local sources Antora only
+creates the empty directory.

@@ -32,6 +32,10 @@ export type ProjectModel = {
   componentVersions: ComponentVersionModel[]
   /** Antora generator extensions in the playbook that are deliberately not run (ADR-7). */
   skippedGeneratorExtensions: string[]
+  /** Generator extensions that were run for the events up to navigationBuilt (opt-in, ADR-7). */
+  generatorExtensions: string[]
+  /** Remote Git content sources, read from Antora's cache; their pages are read only (R8). */
+  remoteSources: string[]
   /** Asciidoctor extensions the repository does not provide, taken from the application (ADR-7). */
   bundledExtensions: string[]
   problems: Problem[]
@@ -64,9 +68,20 @@ export type VisualDocument = {
 export type RecentProject = { playbook: string; title?: string }
 
 /** Commands from the application menu, carried out by the UI. */
+/** One page with search hits; `matches` are source lines (1-based). */
+export type SearchResult = {
+  url: string
+  title: string
+  component: string
+  version: string
+  path?: string
+  matches: Array<{ line: number; text: string }>
+}
+
 export type MenuCommand =
   | { type: 'open'; path?: string }
   | { type: 'reload' }
+  | { type: 'find' }
   | { type: 'save' }
   | { type: 'save-all' }
 
@@ -89,6 +104,8 @@ export interface StudioApi {
   visualDocument (path: string, text: string): Promise<VisualDocument>
   /** All pages, for xref completion. */
   pages (): Promise<PageEntry[]>
+  /** Full-text search over all pages' AsciiDoc source, unsaved text included. */
+  search (query: string): Promise<SearchResult[]>
   /** Tells the main process whether there are unsaved changes (asked on quit). */
   setDirty (dirty: boolean): void
   onProjectUpdated (cb: (model: ProjectModel) => void): () => void

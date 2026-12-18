@@ -7,6 +7,12 @@ start screen) lists the last ten playbooks; the list is kept in `recent-projects
 application data directory. *Reload Project* keeps the page shown (and its scroll position) if it
 still exists after the reload.
 
+Since 0.2: *File → Open* also takes a single `antora.yml` (a playbook for it is generated in the
+application data directory); playbooks with remote Git content sources open, their pages read
+only; *File → Run Generator Extensions* runs the playbook's Antora extensions up to
+`navigationBuilt` (off by default, ADR-7); *Edit → Find in Project* (⇧⌘F) searches the source of
+all pages and opens a hit at its line.
+
 ```bash
 npm install
 npm run dev -- -- --playbook=/path/to/local-playbook.yml   # development, hot reload
@@ -18,7 +24,7 @@ npm run typecheck
 Smoke mode (headless end-to-end check, writes a screenshot, prints page info as JSON):
 
 ```bash
-npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual] [--smoke-reload]
+npx electron . --smoke --playbook=<playbook> --smoke-page=/docs/main/index.html --smoke-out=/tmp/shot.png [--smoke-click-xref] [--smoke-edit=<scratch-root>] [--smoke-inplace] [--smoke-visual] [--smoke-reload] [--smoke-search=<query>] [--generator-extensions]
 # menu check: opens File → Open Recent's first entry; keeps the list in a scratch data directory
 npx electron . --user-data-dir=/tmp/studio-data --smoke --smoke-menu --playbook=<playbook>
 # start screen (no playbook): screenshot only

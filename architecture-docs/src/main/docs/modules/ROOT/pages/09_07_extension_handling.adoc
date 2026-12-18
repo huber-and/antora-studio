@@ -33,6 +33,16 @@ add "last updated" data or mark issue keys for publishing. All of them assume a 
 issue-key extension wraps issue keys in `<span class="jira">` at `documentsConverted`. Those spans are
 the only difference between the spike's output and Antora's (61 of 106 pages in project A,
 50 of 202 in project B). Everything else is identical. For a preview this is acceptable,
-because the spans only exist for the Confluence publisher. A later version may offer an opt-in for extensions that only
-listen to `contentClassified` or `navigationBuilt`, using a minimal generator context that
-provides the same `on`/`getVariables` API as Antora's.
+because the spans only exist for the Confluence publisher.
+
+*Opt-in* (0.2): *File → Run Generator Extensions* (saved in `settings.json`, off by default) runs
+the playbook's generator extensions through Antora's own `GeneratorContext`
+(`@antora/site-generator/generator-context`, so registration, `config`, variables and
+`replaceFunctions` behave as in `generateSite()`). Antora Studio emits the events up to the
+navigation: `contextStarted`, `playbookBuilt`, `beforeProcess`, `contentAggregated`,
+`componentsRegistered`, `contentClassified`, `navigationBuilt`, then `contextClosed`. Pages and
+files an extension adds at `contentClassified` appear in the project. Events of later stages
+(`documentsConverted`, `pagesComposed`, `beforePublish`, `sitePublished`) are never emitted,
+because pages are converted on demand and nothing is published. An extension that fails or calls
+`stop()` fails the open, with its message. Extensions run with the author's rights, so the option
+is meant for repositories the author trusts.

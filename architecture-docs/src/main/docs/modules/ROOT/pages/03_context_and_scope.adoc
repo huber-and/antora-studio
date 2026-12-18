@@ -43,6 +43,11 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Local Git working tree, read through Antora's content aggregator
 | The aggregator reads the working tree including uncommitted changes (worktree mode).
 
+| Remote content sources (R8)
+| Git over HTTPS or SSH, cloned and fetched by Antora's content aggregator
+| Kept in Antora's cache in the application data directory. Credentials as for the Antora CLI
+  (Git credential files or `GIT_CREDENTIALS`). Pages from remote sources are read only.
+
 | Asciidoctor extensions
 | Node.js modules, resolved relative to the playbook directory, then from the application bundle
 | Same resolution order as Antora: the repository's own `node_modules` wins.
@@ -62,4 +67,4 @@ Antora Studio deliberately does *not*:
   with a neutral stylesheet,
 * run Git operations (commit, branch, push),
 * offer collaborative or multi-user editing,
-* fetch remote content sources (first version, see R8).
+* edit files of remote content sources (R8): they are shown read only.

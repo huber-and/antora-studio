@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type RecentProject, type SourceFile } from '../../shared/api'
+import { SITE_ORIGIN, type PageEntry, type PageInfo, type Problem, type ProjectModel, type RecentProject, type SearchResult, type SourceFile } from '../../shared/api'
 import { NavTree } from './components/NavTree'
 import { Preview, type PreviewEvent } from './components/Preview'
 import { ProblemsPanel } from './components/ProblemsPanel'
 import { ProjectBar } from './components/ProjectBar'
+import { SearchField, SearchResults } from './components/SearchPanel'
 import { DocTabs } from './components/DocTabs'
 import { Editor } from './editor/Editor'
 import { VisualEditor } from './editor/VisualEditor'
@@ -282,12 +283,28 @@ export function App () {
     () =>
       window.studio.onMenuCommand((command) => {
         if (command.type === 'open') open(command.path)
+        else if (command.type === 'find') {
+          searchRef.current?.focus()
+          searchRef.current?.select()
+        }
         else if (command.type === 'reload') reload()
         else if (command.type === 'save') activeRef.current && save(activeRef.current)
         else Object.keys(docsRef.current).filter((p) => isDirty(docsRef.current[p])).forEach(save)
       }),
     [open, reload, save]
   )
+
+  // Full-text search: while there is a query, its results replace the navigation tree.
+  const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const openHit = async (r: SearchResult, line?: number) => {
+    if (r.url !== pageUrlRef.current) navigate(r.url)
+    if (line && r.path) {
+      setEditing(true)
+      await openDoc(r.path)
+      setGotoLine((g) => ({ line, n: (g?.n ?? 0) + 1 }))
+    }
+  }
 
   // Recently opened playbooks, offered on the start screen; the menu has the same list.
   const [recent, setRecent] = useState<RecentProject[]>([])
@@ -309,6 +326,7 @@ export function App () {
           busy={busy}
           cvKey={cvKey}
           editing={editing}
+          readOnly={!!page && !page.path}
           onOpen={() => open()}
           onReload={reload}
           onToggleEditing={toggleEditing}
@@ -323,7 +341,10 @@ export function App () {
             {error}
           </div>
         )}
-        {cv ? (
+        {project && <SearchField ref={searchRef} query={query} onQuery={setQuery} />}
+        {project && query.trim() ? (
+          <SearchResults query={query.trim()} showVersion={project.componentVersions.length > 1} onOpen={openHit} />
+        ) : cv ? (
           <NavTree tree={cv.tree} activeUrl={pageUrl} onSelect={navigate} />
         ) : (
           !project && (
@@ -362,6 +383,16 @@ export function App () {
         {project && project.skippedGeneratorExtensions.length > 0 && (
           <div className="footnote" title="Antora generator extensions extend the site build and are not run here (ADR-7).">
             Not run: {project.skippedGeneratorExtensions.join(', ')}
+          </div>
+        )}
+        {project && project.generatorExtensions.length > 0 && (
+          <div className="footnote" title="Run for the events up to navigationBuilt (File → Run Generator Extensions, ADR-7).">
+            Extensions run: {project.generatorExtensions.join(', ')}
+          </div>
+        )}
+        {project && project.remoteSources.length > 0 && (
+          <div className="footnote" title="Cloned into Antora's cache in the application data directory. Pages from these sources are read only (R8).">
+            Remote, read only: {project.remoteSources.join(', ')}
           </div>
         )}
       </aside>

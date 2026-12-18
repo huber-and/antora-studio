@@ -121,6 +121,17 @@ type NavigationCatalog = {
   getNavigation (component: string, version: string): NavItem[] | undefined
 }
 
+declare module '@antora/site-generator/generator-context' {
+  type Fxns = Record<string, any>
+  export default class GeneratorContext {
+    constructor (module_: { filename: string; path?: string; require: NodeJS.Require })
+    notify (event: string, updates?: Record<string, unknown>): Promise<void>
+    static start (instance: GeneratorContext, playbook: any): Promise<{ fxns: Fxns; vars: any }>
+    static close (instance: GeneratorContext): Promise<void>
+    static isStopSignal (err: unknown): boolean
+  }
+}
+
 declare module '@antora/site-generator' {
   export default function generateSite (args: string[], env?: NodeJS.ProcessEnv): Promise<unknown>
 }

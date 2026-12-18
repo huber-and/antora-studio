@@ -7,6 +7,7 @@ import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
 import { Workspace, type Change } from './workspace'
 import { visualDocument } from './visual'
+import { searchProject } from './search'
 import { buildMenu } from './menu'
 import { existing, forget, readRecent, remember, writeRecent } from './recent'
 
@@ -20,7 +21,10 @@ import { existing, forget, readRecent, remember, writeRecent } from './recent'
 //                         refuses unless the page's file lies below <root> (use a scratch copy)
 //   --smoke-inplace       in smoke mode, edit the first plain paragraph directly in the preview
 //   --smoke-visual        in smoke mode, open the visual editor and bold a word through Tiptap
+//   --smoke-search=<q>    in smoke mode, search all pages and open the first hit at its line
 //   --smoke-reload        in smoke mode, click File → Reload Project and report the page shown after it
+//   --generator-extensions  run the playbook's generator extensions up to navigationBuilt (ADR-7);
+//                         without it the saved menu setting applies (smoke runs: off)
 //   --smoke-menu          in smoke mode, keep the recent list (use --user-data-dir=<scratch>), then
 //                         open the first File → Open Recent entry through the menu
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
@@ -54,6 +58,24 @@ const keepRecent = !smoke || process.argv.includes('--smoke-menu')
 const recentFile = join(app.getPath('userData'), 'recent-projects.json')
 let recent: RecentProject[] = []
 
+// Application settings (menu checkboxes), kept next to the recent list.
+const settingsFile = join(app.getPath('userData'), 'settings.json')
+type Settings = { generatorExtensions: boolean }
+function readSettings (): Settings {
+  try {
+    const s = JSON.parse(readFileSync(settingsFile, 'utf8'))
+    return { generatorExtensions: s?.generatorExtensions === true }
+  } catch {
+    return { generatorExtensions: false }
+  }
+}
+let settings: Settings = smoke ? { generatorExtensions: false } : readSettings()
+if (process.argv.includes('--generator-extensions')) settings.generatorExtensions = true
+function saveSettings (): void {
+  if (smoke) return
+  writeFileSync(settingsFile, JSON.stringify(settings, null, 2))
+}
+
 function sendMenuCommand (command: MenuCommand): void {
   if (!mainWindow) createWindow()
   mainWindow?.webContents.send('menu:command', command)
@@ -64,6 +86,13 @@ function updateMenu (): void {
     buildMenu({
       recent: existing(recent),
       hasProject: !!project,
+      generatorExtensions: settings.generatorExtensions,
+      toggleGeneratorExtensions: () => {
+        settings = { ...settings, generatorExtensions: !settings.generatorExtensions }
+        saveSettings()
+        updateMenu()
+        if (model) sendMenuCommand({ type: 'reload' })
+      },
       send: sendMenuCommand,
       clearRecent: () => {
         recent = []
@@ -97,7 +126,7 @@ async function load (playbookPath: string): Promise<ProjectModel> {
   drain()
   let opened: Project
   try {
-    opened = await openProject(abs, { cacheDir: join(app.getPath('userData'), 'antora-cache') })
+    opened = await openProject(abs, { cacheDir: join(app.getPath('userData'), 'antora-cache'), generatorExtensions: settings.generatorExtensions })
   } catch (err) {
     if (!existsSync(abs)) forgetProject(abs)
     throw err
@@ -186,9 +215,9 @@ ipcMain.handle('project:open', async (e, playbookPath?: string) => {
   if (!path) {
     const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
     const res = await dialog.showOpenDialog(win!, {
-      title: 'Open Antora playbook',
+      title: 'Open an Antora playbook or a component (antora.yml)',
       properties: ['openFile'],
-      filters: [{ name: 'Antora playbook', extensions: ['yml', 'yaml'] }],
+      filters: [{ name: 'Antora playbook or antora.yml', extensions: ['yml', 'yaml'] }],
     })
     if (res.canceled || !res.filePaths[0]) return null
     path = res.filePaths[0]
@@ -216,6 +245,7 @@ ipcMain.handle('source:draft', (_e, path: string, contents: string | null) => {
   if (contents == null) workspace.drafts.delete(path)
   else workspace.drafts.set(path, contents)
 })
+ipcMain.handle('catalog:search', (_e, query: string) => (project ? searchProject(project, String(query ?? ''), workspace?.drafts) : []))
 ipcMain.handle('catalog:pages', (): PageEntry[] =>
   (project?.catalog.getPages((p) => p.out) ?? []).map((p) => ({
     component: p.src.component,
@@ -244,9 +274,10 @@ ipcMain.on('app:saved-all', (_e, ok: boolean) => {
 ipcMain.handle('smoke:page', () => (smoke ? arg('smoke-page') ?? null : null))
 let smokeStep = 0
 let smokeFinishing = false
+let smokeBusy = false // a step is still running; ready events of the reloads it causes wait for it
 const MARKER = `Smoke marker ${process.pid}`
 ipcMain.on('smoke:ready', async (e, url: string) => {
-  if (!smoke || smokeFinishing) return
+  if (!smoke || smokeFinishing || smokeBusy) return
   const win = BrowserWindow.fromWebContents(e.sender)!
   const frame = win.webContents.mainFrame.frames[0]
   const report: Record<string, unknown> = {}
@@ -266,6 +297,27 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     report.fileMenu = fileMenu?.items.map((i) => (i.type === 'separator' ? '—' : `${i.label}${i.accelerator ? ` (${i.accelerator})` : ''}${i.enabled ? '' : ' [disabled]'}`))
     report.openRecent = recentItems.map((i) => i.label)
     report.loads = loads
+  }
+  const searchQuery = arg('smoke-search')
+  if (searchQuery && smokeStep === 0) {
+    smokeStep++
+    smokeBusy = true
+    // Types into the search field like a user (React listens to the native input event).
+    await win.webContents.executeJavaScript(`(async () => {
+      const input = document.querySelector('.search-field input')
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(searchQuery)})
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await new Promise((r) => setTimeout(r, 600))
+    })()`)
+    report.search = await win.webContents.executeJavaScript(`({
+      heading: document.querySelector('.search-results .nav-heading')?.textContent,
+      firstPage: document.querySelector('.search-title')?.textContent,
+      firstLine: document.querySelector('.search-line')?.textContent,
+    })`)
+    await win.webContents.executeJavaScript(`document.querySelector('.search-line')?.click()`)
+    await new Promise((r) => setTimeout(r, 1500))
+    report.searchOpened = await win.webContents.executeJavaScript(`({ editor: !!document.querySelector('.cm-editor'), cursorLine: document.querySelector('.cm-activeLine')?.textContent ?? null })`)
+    smokeBusy = false
   }
   if (process.argv.includes('--smoke-reload')) {
     if (smokeStep === 0) {

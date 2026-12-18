@@ -62,7 +62,12 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Antora Studio's own `plantuml` block and block macro (ADR-9). Emits placeholders carrying the
   diagram source, with C4-PlantUML URL includes rewritten. It is appended after the playbook's
   Asciidoctor extensions, which `resolveAsciiDocConfig` loads, so it replaces asciidoctor-kroki
-  for PlantUML only. Bundled fallbacks for missing extensions (ADR-7) are still open.
+  for PlantUML only. Asciidoctor extensions the repository does not provide come from the
+  application bundle (ADR-7).
+
+| `search`
+| Full-text search over the source of all pages, with the editor's unsaved text instead of the
+  file where there is one (R10). Returns pages with matching lines; title hits first.
 
 | `visual`
 | Prepares a page for the visual editor with tiptap-asciidoc and renders its islands with Antora's

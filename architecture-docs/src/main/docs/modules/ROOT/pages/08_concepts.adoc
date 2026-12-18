@@ -85,8 +85,8 @@ Bundled fallbacks must be compatible with Asciidoctor 2.2, the version Antora 3.
 example `asciidoctor-kroki` 0.18.x, not 2.0). PlantUML blocks are handled by Antora Studio's own
 extension and rendered locally (see xref:09_09_local_plantuml.adoc[ADR-9]).
 
-A later version may run generator extensions that only listen to `contentClassified` or
-`navigationBuilt`, through a minimal generator context. See
+On request (*File → Run Generator Extensions*), generator extensions run through Antora's own
+generator context for the events up to `navigationBuilt`. See
 xref:09_07_extension_handling.adoc[ADR-7].
 
 == Security

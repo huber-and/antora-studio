@@ -17,9 +17,19 @@ through Antora's playbook builder and content aggregator. The application offers
 finds in a selected directory (`*playbook*.yml`) as a shortcut.
 
 *Consequences*: The application sees exactly the components, versions, attributes and extensions
-the site build sees (quality goal 1). Repositories without any playbook cannot be opened directly.
-Generating a minimal in-memory playbook for a single `antora.yml` is a possible later addition.
-Playbooks with remote content sources are rejected with a clear message in the first version (R8).
+the site build sees (quality goal 1).
+
+*Single component* (0.2, R9): an `antora.yml` can be opened as well. Antora Studio writes a minimal
+playbook for it into the application data directory (`generated-playbooks/`): the enclosing Git
+repository as the only content source, `branches: HEAD`, the component's directory as
+`start_path`. A component without `version` gets the checked-out branch as its version, the
+usual pattern of playbook-injected versions. The rest of the pipeline is the same. Without a
+playbook there are no site attributes and no extensions, so such a page can render differently
+from the real site.
+
+*Remote content sources* (0.2, R8): no longer rejected. Antora's content aggregator clones them
+into its cache in the application data directory, with the playbook's `runtime.fetch` setting.
+Their files have no working tree, so they are shown read only.
 
 Antora resolves relative paths that do not start with `./`, such as a content source
 `url: ../`, against the *working directory*, not the playbook. Authors run `antora` from the

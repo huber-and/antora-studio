@@ -1,9 +1,10 @@
 ifndef::imagesdir[:imagesdir: ../images]
 
 [[adr-6]]
-= 9.6 ADR-6: Source editor with live preview, WYSIWYG deferred
+= 9.6 ADR-6: Source editor with live preview
 
-*Status*: accepted
+*Status*: accepted. The deferral of WYSIWYG editing is superseded by
+xref:09_11_visual_editing.adoc[ADR-11] (visual editing with tiptap-asciidoc).
 
 *Context*: The author edits AsciiDoc. Options for the editing component:
 
@@ -47,11 +48,10 @@ replaces exactly that paragraph in the source, wrapped to its original width. Th
 Antora's own rendering. Plain rendering, which the golden test checks, is unaffected.
 
 A true WYSIWYG editor could be built on ProseMirror/Tiptap, the way `@tiptap/markdown` does it for
-Markdown. No AsciiDoc integration exists (npm, 2026-11-28). It would need a source-preserving
+Markdown. No AsciiDoc integration existed (npm, 2026-11-28). It needed a source-preserving
 model in which unchanged blocks keep their exact source and unsupported constructs stay opaque.
-That is a separate decision, if wanted.
+That became ADR-11.
 
 *Consequences*: The source stays exactly as the author wrote it, and the preview is
-Antora-faithful. Authors who prefer WYSIWYG do not get it in the first version. A WYSIWYG mode can
-be added later as a second editor implementation behind the same document model, once a mature
-component with a lossless round trip exists.
+Antora-faithful. The source editor stays the default and the complete editor. The visual editor
+(ADR-11) is a second editor for the same text, not a replacement.

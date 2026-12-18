@@ -7,6 +7,8 @@ import type { MenuCommand, RecentProject } from '../shared/api'
 type Options = {
   recent: RecentProject[]
   hasProject: boolean
+  generatorExtensions: boolean
+  toggleGeneratorExtensions (): void
   send (command: MenuCommand): void
   clearRecent (): void
 }
@@ -19,7 +21,7 @@ export function recentLabel (r: RecentProject): string {
   return (r.title ? `${r.title} — ${path}` : path).replace(/&/g, '&&')
 }
 
-export function buildMenu ({ recent, hasProject, send, clearRecent }: Options): Menu {
+export function buildMenu ({ recent, hasProject, generatorExtensions, toggleGeneratorExtensions, send, clearRecent }: Options): Menu {
   const mac = process.platform === 'darwin'
   const openRecent: MenuItemConstructorOptions[] = recent.length
     ? [
@@ -32,9 +34,11 @@ export function buildMenu ({ recent, hasProject, send, clearRecent }: Options): 
   const file: MenuItemConstructorOptions = {
     label: 'File',
     submenu: [
-      { label: 'Open Playbook…', accelerator: 'CmdOrCtrl+O', click: () => send({ type: 'open' }) },
+      { label: 'Open Playbook or antora.yml…', accelerator: 'CmdOrCtrl+O', click: () => send({ type: 'open' }) },
       { label: 'Open Recent', submenu: openRecent },
       { label: 'Reload Project', accelerator: 'CmdOrCtrl+Shift+R', enabled: hasProject, click: () => send({ type: 'reload' }) },
+      // ADR-7: the playbook's Antora extensions, for the events up to navigationBuilt.
+      { label: 'Run Generator Extensions', type: 'checkbox', checked: generatorExtensions, click: toggleGeneratorExtensions },
       { type: 'separator' },
       { label: 'Save', accelerator: 'CmdOrCtrl+S', enabled: hasProject, click: () => send({ type: 'save' }) },
       { label: 'Save All', accelerator: 'CmdOrCtrl+Alt+S', enabled: hasProject, click: () => send({ type: 'save-all' }) },
@@ -46,7 +50,20 @@ export function buildMenu ({ recent, hasProject, send, clearRecent }: Options): 
   const template: MenuItemConstructorOptions[] = [
     ...(mac ? [{ role: 'appMenu' } as MenuItemConstructorOptions] : []),
     file,
-    { role: 'editMenu' },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' },
+        { type: 'separator' },
+        { label: 'Find in Project…', accelerator: 'CmdOrCtrl+Shift+F', enabled: hasProject, click: () => send({ type: 'find' }) },
+      ],
+    },
     {
       label: 'View',
       submenu: [

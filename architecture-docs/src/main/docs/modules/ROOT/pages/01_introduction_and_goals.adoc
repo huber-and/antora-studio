@@ -57,8 +57,19 @@ from the playbook, and offers navigation, live rendering and editing in one wind
 | must
 
 | R8
-| Open playbooks whose content sources are remote Git repositories.
+| Open playbooks whose content sources are remote Git repositories. Pages from them are read
+  only (since 0.2).
 | could
+
+| R9
+| Open a single component (`antora.yml`) without a playbook (since 0.2, see
+  xref:09_02_playbook_as_entry_point.adoc[ADR-2]).
+| could
+
+| R10
+| Search the source of all pages of the open project, unsaved changes included, and jump to a
+  hit in the editor (since 0.2).
+| should
 |===
 
 The scope is deliberately narrow: Antora Studio is an authoring tool for *one* author on *one*

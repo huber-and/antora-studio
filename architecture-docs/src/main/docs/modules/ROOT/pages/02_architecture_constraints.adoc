@@ -26,8 +26,9 @@ ifndef::imagesdir[:imagesdir: ../images]
 | Three desktop platforms
 | macOS, Windows and Linux must be supported from one code base (R6).
 
-| Local working trees in the first version
-| Content sources are read from the local file system. Remote sources (R8) are a later extension.
+| Local working trees for editing
+| Only files in local working trees are edited. Remote content sources (R8) are cloned by Antora
+  into its cache in the application data directory and shown read only.
 |===
 
 == Organisational Constraints

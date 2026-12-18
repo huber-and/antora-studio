@@ -5,13 +5,15 @@ type Props = {
   busy: boolean
   cvKey: string
   editing: boolean
+  /** The page shown has no file in a worktree (remote content source): nothing to edit. */
+  readOnly: boolean
   onOpen (): void
   onToggleEditing (): void
   onReload (): void
   onSelectCv (key: string): void
 }
 
-export function ProjectBar ({ project, busy, cvKey, editing, onOpen, onReload, onToggleEditing, onSelectCv }: Props) {
+export function ProjectBar ({ project, busy, cvKey, editing, readOnly, onOpen, onReload, onToggleEditing, onSelectCv }: Props) {
   return (
     <header className="project-bar">
       <div className="project-title" title={project?.playbook}>
@@ -19,7 +21,7 @@ export function ProjectBar ({ project, busy, cvKey, editing, onOpen, onReload, o
       </div>
       <div className="project-actions">
         <button onClick={onOpen} disabled={busy}>
-          {busy ? 'Opening…' : 'Open playbook…'}
+          {busy ? 'Opening…' : 'Open…'}
         </button>
         {project && (
           <button onClick={onReload} disabled={busy} title="Reload the playbook and all content">
@@ -27,7 +29,13 @@ export function ProjectBar ({ project, busy, cvKey, editing, onOpen, onReload, o
           </button>
         )}
         {project && (
-          <button className={editing ? 'pressed' : ''} aria-pressed={editing} onClick={onToggleEditing} title="Show the source editor next to the preview">
+          <button
+            className={editing ? 'pressed' : ''}
+            aria-pressed={editing}
+            onClick={onToggleEditing}
+            disabled={readOnly && !editing}
+            title={readOnly ? 'This page comes from a remote content source and is read only' : 'Show the source editor next to the preview'}
+          >
             Edit
           </button>
         )}

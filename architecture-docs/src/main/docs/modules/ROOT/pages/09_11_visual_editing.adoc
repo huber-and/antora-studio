@@ -23,7 +23,8 @@ blocks become islands that are copied verbatim on save. Antora Studio adds a *Vi
   URLs), and the UI's Content Security Policy blocks inline scripts.
 
 *Consequences*: Untouched blocks keep their exact source, an edit changes only its block. On real
-architecture pages 81 % of blocks are visually editable (tiptap-asciidoc measurement); tables,
-conditional blocks and headers stay islands, editable as source by double click. The library is
-bundled into the application (it ships TypeScript sources). Until it is published, the app refers
-to it as a sibling checkout.
+architecture pages about 85 to 89 % of blocks are visually editable (tiptap-asciidoc measurements);
+complex tables, listings, conditional blocks and headers stay islands, editable as source by
+double click. Since tiptap-asciidoc 0.2 an edited paragraph keeps its line breaks (only the lines
+with changed words change) and compound blocks (example, sidebar, quote, open, delimited
+admonitions) are editable inside. The library comes from npm and is bundled into the application.

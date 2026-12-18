@@ -131,4 +131,6 @@ documentation, never on a real working tree:
 F1–F4 and P1 hold for the Antora part. P2 has headroom: the slowest page converts in well under
 a second, and typical pages take a few milliseconds. F2 was covered implicitly, because both
 projects use partials and images. W1 (quit dialog) and W3 (atomic save by rename) are implemented but not covered by an automated
-test. X1–X2 remain open until packaging (milestone 3).
+test. Packaging is in place: CI builds the installers for macOS, Windows and Linux on every
+change. X1 and X2 are checked by hand on macOS with the packaged application (the smoke
+tests run on the unpacked build); on Windows and Linux only the build is verified so far.
