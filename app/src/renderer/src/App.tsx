@@ -325,6 +325,7 @@ export function App () {
           readOnly={!!page && !page.path}
           onOpen={() => open()}
           onReload={reload}
+          onSearch={() => setSearching(true)}
           onToggleEditing={toggleEditing}
           onSelectCv={(key) => {
             setCvKey(key)
@@ -336,11 +337,6 @@ export function App () {
           <div className="error" onClick={() => setError(null)} title="Click to dismiss">
             {error}
           </div>
-        )}
-        {project && (
-          <button className="search-button" onClick={() => setSearching(true)} title="Search all pages (⇧⌘F)">
-            Search pages… <kbd>⇧⌘F</kbd>
-          </button>
         )}
         {searching && project && (
           <SearchDialog showVersion={project.componentVersions.length > 1} onOpen={openHit} onClose={() => setSearching(false)} />

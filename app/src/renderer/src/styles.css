@@ -41,8 +41,6 @@ select { width: 100%; background: var(--bg); border: 1px solid var(--line); bord
 .footnote { border-top: 1px solid var(--line); font-size: 12px; }
 
 .nav-tree { flex: 1; overflow: auto; padding: 0.5rem 0.25rem 1rem; }
-.search-button { margin: 0.5rem 0.75rem 0; display: flex; justify-content: space-between; align-items: center; color: var(--muted); text-align: left; }
-.search-button kbd { font-family: inherit; font-size: 11px; color: var(--muted); }
 .dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.25); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; z-index: 100; }
 .search-dialog { width: min(720px, 90vw); max-height: 70vh; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
 .search-dialog input { font-family: inherit; font-size: 15px; color: inherit; background: var(--bg); border: 0; border-bottom: 1px solid var(--line); padding: 0.7rem 0.9rem; outline: none; }

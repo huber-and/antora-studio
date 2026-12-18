@@ -303,8 +303,8 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     smokeStep++
     smokeBusy = true
     // Types into the search field like a user (React listens to the native input event).
-    // Opens the dialog through the menu, as ⇧⌘F does.
-    Menu.getApplicationMenu()?.items.find((i) => i.label === 'Edit')?.submenu?.items.find((i) => i.label === 'Find in Project…')?.click()
+    // Opens the dialog with the Search button.
+    await win.webContents.executeJavaScript(`[...document.querySelectorAll('.project-actions button')].find((b) => b.textContent === 'Search')?.click()`)
     await new Promise((r) => setTimeout(r, 300))
     await win.webContents.executeJavaScript(`(async () => {
       const input = document.querySelector('.search-dialog input')
