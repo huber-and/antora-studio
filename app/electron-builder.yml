@@ -5,6 +5,7 @@ productName: Antora Studio
 copyright: Copyright © 2026 Andreas Huber
 directories:
   output: dist
+  # build/icon.png (1024 px, rendered from build/icon.svg) becomes the .icns, .ico and Linux icons.
   buildResources: build
 files:
   - out/**

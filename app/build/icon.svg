@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Antora Studio. Same family as NabuEdit's icon: a serif letter on a light rounded square. -->
+  <rect x="4" y="4" width="504" height="504" rx="112" fill="#F4F1EC"/>
+  <g fill="#2B5F75">
+    <!-- thin left stroke -->
+    <polygon points="246,118 257,118 156,394 145,394"/>
+    <!-- thick right stroke -->
+    <polygon points="246,118 268,118 362,394 338,394"/>
+    <!-- crossbar -->
+    <polygon points="181,300 306,300 309,311 177,311"/>
+    <!-- bracketed serifs -->
+    <path d="M112,394 L188,394 L188,402 L112,402 Z"/>
+    <path d="M140,394 Q150,392 152,382 L158,382 Q160,392 170,394 Z"/>
+    <path d="M310,394 L392,394 L392,402 L310,402 Z"/>
+    <path d="M326,394 Q337,392 338,382 L362,382 Q363,392 376,394 Z"/>
+  </g>
+</svg>
