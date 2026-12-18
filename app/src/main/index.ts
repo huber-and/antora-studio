@@ -347,6 +347,8 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     report.generatorEvents = project?.generatorExtensions
     Menu.getApplicationMenu()?.items[0]?.submenu?.items.find((i) => i.label === 'Settings…')?.click()
     await new Promise((r) => setTimeout(r, 400))
+    await win.webContents.executeJavaScript(`[...document.querySelectorAll('.settings-tabs button')].find((b) => b.textContent === 'Editor').click()`)
+    await new Promise((r) => setTimeout(r, 200))
     await win.webContents.executeJavaScript(`(() => {
       const font = document.querySelector('.settings-dialog input[type=number]')
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(font, '16')
@@ -354,7 +356,7 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
     })()`)
     await new Promise((r) => setTimeout(r, 300))
     report.settingsDialog = await win.webContents.executeJavaScript(`({
-      sections: [...document.querySelectorAll('.settings-dialog h3')].map((h) => h.textContent),
+      tabs: [...document.querySelectorAll('.settings-tabs button')].map((b) => b.textContent),
       fontVariable: getComputedStyle(document.documentElement).getPropertyValue('--editor-font-size'),
     })`)
     report.settings = settings

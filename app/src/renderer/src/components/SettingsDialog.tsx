@@ -3,11 +3,19 @@ import type { Settings, UpdateStatus } from '../../../shared/api'
 
 type Props = { settings: Settings; onClose (): void }
 
+const TABS = ['General', 'Editor', 'Rendering', 'Updates'] as const
+type Tab = (typeof TABS)[number]
+let lastTab: Tab = 'General'
+
 /** File → Settings (Antora Studio → Settings on macOS). Every change applies at once. */
 export function SettingsDialog ({ settings, onClose }: Props) {
   const [version, setVersion] = useState('')
   const [update, setUpdate] = useState<UpdateStatus>({ state: 'idle' })
   const [kroki, setKroki] = useState(settings.krokiServerUrl)
+  const [tab, setTab] = useState<Tab>(lastTab)
+  useEffect(() => {
+    lastTab = tab
+  }, [tab])
   useEffect(() => {
     window.studio.appVersion().then(setVersion)
     window.studio.updateStatus().then(setUpdate)
@@ -19,13 +27,20 @@ export function SettingsDialog ({ settings, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="settings-dialog" role="dialog" aria-label="Settings" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+        <nav className="settings-tabs" role="tablist" aria-orientation="vertical">
+          {TABS.map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'selected' : ''} onClick={() => setTab(t)}>
+              {t}
+            </button>
+          ))}
+        </nav>
+        <div className="settings-pane">
         <header>
-          <h2>Settings</h2>
+          <h2>{tab}</h2>
           <button onClick={onClose} aria-label="Close">Done</button>
         </header>
 
-        <section>
-          <h3>General</h3>
+        {tab === 'General' && <section>
           <label className="row">
             <input type="checkbox" checked={settings.reopenLastProject} onChange={(e) => set({ reopenLastProject: e.target.checked })} />
             Open the last project at start
@@ -38,10 +53,9 @@ export function SettingsDialog ({ settings, onClose }: Props) {
               <option value="dark">Dark</option>
             </select>
           </label>
-        </section>
+        </section>}
 
-        <section>
-          <h3>Editor</h3>
+        {tab === 'Editor' && <section>
           <label className="row">
             Open pages in
             <select value={settings.defaultEditor} onChange={(e) => set({ defaultEditor: e.target.value as Settings['defaultEditor'] })}>
@@ -57,10 +71,9 @@ export function SettingsDialog ({ settings, onClose }: Props) {
             <input type="checkbox" checked={settings.lineWrapping} onChange={(e) => set({ lineWrapping: e.target.checked })} />
             Wrap long lines
           </label>
-        </section>
+        </section>}
 
-        <section>
-          <h3>Rendering</h3>
+        {tab === 'Rendering' && <section>
           <label className="row stacked">
             Kroki server
             <input
@@ -78,10 +91,9 @@ export function SettingsDialog ({ settings, onClose }: Props) {
             Run the playbook's generator extensions (up to navigationBuilt)
           </label>
           <span className="hint">Extensions run with your rights. Only for repositories you trust. Changes reload the project.</span>
-        </section>
+        </section>}
 
-        <section>
-          <h3>Updates</h3>
+        {tab === 'Updates' && <section>
           <label className="row">
             <input type="checkbox" checked={settings.updateCheck === 'on'} onChange={(e) => set({ updateCheck: e.target.checked ? 'on' : 'off' })} />
             Look for a new version at start
@@ -93,7 +105,8 @@ export function SettingsDialog ({ settings, onClose }: Props) {
             </button>
           </div>
           <span className="hint">{describe(update)}</span>
-        </section>
+        </section>}
+        </div>
       </div>
     </div>
   )
