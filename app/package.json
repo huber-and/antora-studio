@@ -51,7 +51,7 @@
     "electron-vite": "6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tiptap-asciidoc": "0.1.0",
+    "tiptap-asciidoc": "0.2.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"
