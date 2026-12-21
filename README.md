@@ -26,15 +26,16 @@ you fix what you find right there.
 
 ## Workflow: from AsciiDoc to the team wiki
 
-Antora Studio grew out of [Atlassian Tools](https://github.com/huber-and/atlassian-tools): the
+Antora Studio grew out of [Atlassian Tools](https://github.com/huber-and/atlassian-tools), whose
+publisher now lives on as [Docs Publisher](https://github.com/huber-and/docs-publisher): the
 architecture documentation is written once in AsciiDoc but should end up in the team's wiki, where
 the wiki search finds it together with the manually written pages.
 
 1. **Write and review** the Antora project in Antora Studio, without a site build.
-2. **Publish** it to the wiki. Today that is Confluence Cloud, with the
-   [Atlassian Tools](https://github.com/huber-and/atlassian-tools) Maven plugin or CLI: the
-   navigation becomes the page tree, and unchanged pages are left untouched. Publishing to
-   European alternatives to Confluence is one of the next steps.
+2. **Publish** it to the wiki with the
+   [Docs Publisher](https://github.com/huber-and/docs-publisher) Maven plugin or CLI: the
+   navigation becomes the page tree, and unchanged pages are left untouched. Today the target is
+   Confluence Cloud; XWiki, a European alternative to Confluence, is the next output.
 
 ## Architecture documentation
 
