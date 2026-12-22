@@ -72,11 +72,15 @@ export type SourceFile = {
   label: string
 }
 
-/** A page prepared for the visual editor (tiptap-asciidoc): ProseMirror JSON and rendered islands. */
+/** A page prepared for the visual editor (tiptap-asciidoc): ProseMirror JSON and rendered parts. */
 export type VisualDocument = {
   doc: { type: string; content?: unknown[] }
-  /** Island source → HTML rendered with Antora's pipeline. */
-  islands: Record<string, string>
+  /** Source of an island, inline atom or include → HTML rendered with Antora's pipeline. */
+  html: Record<string, string>
+  /** Target of a block image → its URL, relative to the page. */
+  images: Record<string, string>
+  /** The attribute entries of the page's header, for `visualRender`. */
+  attributes: string
   pageUrl?: string
   editable: number
   total: number
@@ -147,6 +151,8 @@ export interface StudioApi {
   setDraft (path: string, contents: string | null): Promise<void>
   /** Prepares unsaved or saved page text for the visual editor. */
   visualDocument (path: string, text: string): Promise<VisualDocument>
+  /** Renders one block of a page with Antora's pipeline, for the preview of an edited diagram. */
+  visualRender (path: string, attributes: string, source: string): Promise<string>
   /** All pages, for xref completion. */
   pages (): Promise<PageEntry[]>
   /** Full-text search over all pages' AsciiDoc source, unsaved text included. */

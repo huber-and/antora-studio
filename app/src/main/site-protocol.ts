@@ -133,7 +133,13 @@ export function createSiteHandler (opts: SiteServerOptions) {
 
   async function serveApp (url: URL): Promise<Response> {
     const path = url.pathname
-    if (path === '/preview.css' || path === '/preview.js') {
+    if (path === '/diagram.html') {
+      // Draws diagrams for the visual editor, under the same policy as a page.
+      return new Response('<!doctype html><meta charset="utf-8"><script src="studio-site://app/plantuml-frame.js"></script>', {
+        headers: { 'content-type': MIME['.html'], 'content-security-policy': PAGE_CSP },
+      })
+    }
+    if (path === '/preview.css' || path === '/preview.js' || path === '/plantuml-frame.js') {
       return file200(await readFile(join(opts.previewAssetsDir, path.slice(1))), path)
     }
     if (path.startsWith('/plantuml/')) {
@@ -244,6 +250,7 @@ function pageDocument (title: string | undefined, body: string, file: VirtualFil
 <main class="doc">
 ${h1}${body}
 </main>
+<script src="studio-site://app/plantuml-frame.js"></script>
 <script src="studio-site://app/preview.js"></script>
 </body>
 </html>`

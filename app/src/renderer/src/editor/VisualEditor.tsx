@@ -20,8 +20,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { TableKit } from '@tiptap/extension-table'
-import { AsciidocExtensions, AsciidocRaw, serialize } from 'tiptap-asciidoc'
+import {
+  AsciidocDiagram, AsciidocExtensions, AsciidocImage, AsciidocInclude, AsciidocInline, AsciidocRaw, serialize,
+} from 'tiptap-asciidoc'
 import { SITE_ORIGIN, type VisualDocument } from '../../../shared/api'
+import { drawPlantuml, svgImage } from './diagram'
+
+/** These get their content from Antora's pipeline and are configured per page. */
+const RENDERED: unknown[] = [AsciidocRaw, AsciidocInline, AsciidocInclude, AsciidocImage, AsciidocDiagram]
 
 type Props = {
   docKey: string
@@ -60,8 +66,12 @@ export function VisualEditor ({ docKey, path, text, onChange }: Props) {
           extensions: [
             StarterKit.configure({ link: { openOnClick: false } }),
             TableKit,
-            ...AsciidocExtensions.filter((e) => e !== AsciidocRaw),
-            AsciidocRaw.configure({ render: (source: string) => islandHtml(visual, source) }),
+            ...AsciidocExtensions.filter((e) => !RENDERED.includes(e)),
+            AsciidocRaw.configure({ render: (source) => rendered(visual, source) || sourceHtml(source) }),
+            AsciidocInline.configure({ render: (source) => rendered(visual, source, true) }),
+            AsciidocInclude.configure({ render: (source) => rendered(visual, source) }),
+            AsciidocImage.configure({ resolveSrc: (target) => siteUrl(visual, visual.images[target] ?? target) }),
+            AsciidocDiagram.configure({ render: (source) => diagramHtml(visual, path, source), delay: 500 }),
           ],
           content: visual.doc as any,
           // A node type missing from the schema would otherwise leave an empty editor without a word.
@@ -96,25 +106,51 @@ export function VisualEditor ({ docKey, path, text, onChange }: Props) {
   )
 }
 
-/** Island HTML from Antora, made safe for the UI and with links and images pointed at the site. */
-function islandHtml (visual: VisualDocument, source: string): string {
-  const html = visual.islands[source]
-  if (!html || !html.replace(/<[^>]+>/g, '').trim()) {
-    return `<pre class="island-source">${source.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</pre>`
+const sourceHtml = (source: string) =>
+  `<pre class="island-source">${source.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!)}</pre>`
+
+/** A URL of Antora's output, which is relative to the page, as an absolute one of the site. */
+function siteUrl (visual: VisualDocument, src: string): string {
+  if (/^(data:|[a-z][a-z\d+.-]*:)/i.test(src)) return src
+  try {
+    return new URL(src, `${SITE_ORIGIN}${visual.pageUrl ?? '/'}`).href
+  } catch {
+    return ''
   }
+}
+
+/** HTML from Antora for a part of the page; empty if there is nothing to see. */
+function rendered (visual: VisualDocument, source: string, inline = false): string {
+  const tpl = safeHtml(visual, visual.html[source] ?? '')
+  if (!hasContent(tpl)) return ''
+  // Antora converts blocks: an inline part comes back as a paragraph.
+  return inline ? tpl.content.querySelector('p')?.innerHTML ?? '' : tpl.innerHTML
+}
+
+/** The preview of a diagram; empty if the project does not render this kind. */
+async function diagramHtml (visual: VisualDocument, path: string, source: string): Promise<string> {
+  const tpl = safeHtml(visual, await window.studio.visualRender(path, visual.attributes, source))
+  const plantuml = tpl.content.querySelector<HTMLElement>('.studio-plantuml')
+  if (plantuml) return svgImage(await drawPlantuml(plantuml.dataset.source ?? '', plantuml.dataset.context ?? ''))
+  return tpl.content.querySelector('img, svg') ? tpl.innerHTML : ''
+}
+
+const hasContent = (tpl: HTMLTemplateElement) => !!tpl.content.textContent?.trim() || !!tpl.content.querySelector('img, svg')
+
+/** HTML from Antora, made safe for the UI and with images pointed at the site. */
+function safeHtml (visual: VisualDocument, html: string): HTMLTemplateElement {
   const tpl = document.createElement('template')
   tpl.innerHTML = html
   tpl.content.querySelectorAll('script, iframe, object, embed, style, link, meta, base, form').forEach((el) => el.remove())
-  const base = `${SITE_ORIGIN}${visual.pageUrl ?? '/'}`
   tpl.content.querySelectorAll('*').forEach((el) => {
     for (const attr of [...el.attributes]) {
       if (/^on/i.test(attr.name)) el.removeAttribute(attr.name)
       else if (/^(src|href|xlink:href)$/i.test(attr.name)) {
         if (/^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name)
-        else if (attr.name === 'src' && !/^(data:|[a-z]+:)/i.test(attr.value)) el.setAttribute('src', new URL(attr.value, base).href)
+        else if (attr.name === 'src') el.setAttribute('src', siteUrl(visual, attr.value))
       }
     }
   })
   tpl.content.querySelectorAll('a[href]').forEach((a) => a.setAttribute('tabindex', '-1'))
-  return tpl.innerHTML
+  return tpl
 }

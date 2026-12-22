@@ -16,15 +16,20 @@ blocks become islands that are copied verbatim on save. Antora Studio adds a *Vi
 
 * The main process parses the page text (`tiptap-asciidoc/model`, Antora's Asciidoctor 2.2) and
   renders each island with Antora's pipeline, so xrefs, includes and images in islands resolve as
-  in the preview.
+  in the preview. The same holds for inline atoms, includes and the URLs of block images. These
+  parts are rendered with the attribute entries of the page's header.
 * The renderer runs Tiptap. Every change is serialised back to AsciiDoc and flows into the same
   draft, preview and save path as the source editor.
+* A diagram is edited as text with a preview. PlantUML is drawn in a hidden, sandboxed frame of the
+  site scheme (the engine of ADR-9) and shown as an image. Other kinds are shown if the project
+  renders them, for example with asciidoctor-kroki.
 * Island HTML is reduced before display (no scripts, event handlers, frames or `javascript:`
   URLs), and the UI's Content Security Policy blocks inline scripts.
 
 *Consequences*: Untouched blocks keep their exact source, an edit changes only its block. On real
-architecture pages about 85 to 89 % of blocks are visually editable (tiptap-asciidoc measurements);
-complex tables, listings, conditional blocks and headers stay islands, editable as source by
-double click. Since tiptap-asciidoc 0.2 an edited paragraph keeps its line breaks (only the lines
+architecture pages about 99 % of blocks are visually editable since tiptap-asciidoc 0.3
+(measured there on 2 186 files); conditional blocks with content, callout lists and other rare
+markup stay islands, editable as source by double click. After an edit, an island, atom or include
+shows its source until the page is opened again. Since tiptap-asciidoc 0.2 an edited paragraph keeps its line breaks (only the lines
 with changed words change) and compound blocks (example, sidebar, quote, open, delimited
 admonitions) are editable inside. The library comes from npm and is bundled into the application.

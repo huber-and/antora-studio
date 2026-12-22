@@ -408,22 +408,22 @@ export function App () {
           </div>
         )}
         {project && project.bundledExtensions.length > 0 && (
-          <div className="footnote" title="Not installed in the repository (npm install); Antora Studio's bundled copy is used (ADR-7).">
+          <div className="sidebar-note" title="Not installed in the repository (npm install); Antora Studio's bundled copy is used (ADR-7).">
             Bundled: {project.bundledExtensions.join(', ')}
           </div>
         )}
         {project && project.skippedGeneratorExtensions.length > 0 && (
-          <div className="footnote" title="Antora generator extensions extend the site build and are not run here (ADR-7).">
+          <div className="sidebar-note" title="Antora generator extensions extend the site build and are not run here (ADR-7).">
             Not run: {project.skippedGeneratorExtensions.join(', ')}
           </div>
         )}
         {project && project.generatorExtensions.length > 0 && (
-          <div className="footnote" title="Run for the events up to navigationBuilt (File → Run Generator Extensions, ADR-7).">
+          <div className="sidebar-note" title="Run for the events up to navigationBuilt (File → Run Generator Extensions, ADR-7).">
             Extensions run: {project.generatorExtensions.join(', ')}
           </div>
         )}
         {project && project.remoteSources.length > 0 && (
-          <div className="footnote" title="Cloned into Antora's cache in the application data directory. Pages from these sources are read only (R8).">
+          <div className="sidebar-note" title="Cloned into Antora's cache in the application data directory. Pages from these sources are read only (R8).">
             Remote, read only: {project.remoteSources.join(', ')}
           </div>
         )}

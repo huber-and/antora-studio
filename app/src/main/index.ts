@@ -27,7 +27,7 @@ import { openProject, plainTitle, projectModel, type Project } from './project'
 import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
 import { Workspace, type Change } from './workspace'
-import { visualDocument } from './visual'
+import { render as renderBlock, visualDocument } from './visual'
 import { searchProject } from './search'
 import { buildMenu } from './menu'
 import { existing, forget, readRecent, remember, writeRecent } from './recent'
@@ -320,6 +320,11 @@ ipcMain.handle('visual:document', (_e, path: string, text: string) => {
   if (!project || !file) throw new Error(`Not a page of the open project: ${path}`)
   return visualDocument(project, file, text)
 })
+ipcMain.handle('visual:render', (_e, path: string, attributes: string, source: string) => {
+  const file = workspace?.fileAt(path)
+  if (!project || !file) throw new Error(`Not a page of the open project: ${path}`)
+  return renderBlock(project, file, String(attributes), String(source))
+})
 ipcMain.on('app:dirty', (_e, value: boolean) => {
   dirty = value
 })
@@ -467,18 +472,28 @@ ipcMain.on('smoke:ready', async (e, url: string) => {
       smokeStep++
       smokeFinishing = true // the edit reloads the preview; that report is not awaited
       await new Promise((r) => setTimeout(r, 1500)) // parse in main, mount Tiptap
+      // The first diagram waits for the PlantUML engine to load.
+      for (let i = 0; i < 40; i++) {
+        const pending = await win.webContents.executeJavaScript(`[...document.querySelectorAll('.visual-doc .asciidoc-diagram')]
+          .some((d) => /plantuml/.test(d.querySelector('.asciidoc-diagram-label')?.textContent) && !d.querySelector('.asciidoc-diagram-preview img')?.naturalWidth)`)
+        if (!pending) break
+        await new Promise((r) => setTimeout(r, 500))
+      }
       report.visual = await win.webContents.executeJavaScript(`(() => {
         const stats = document.querySelector('.visual-stats')?.textContent
         const islands = document.querySelectorAll('.visual-doc .asciidoc-raw').length
         const p = [...document.querySelectorAll('.visual-doc .ProseMirror > p')].find((x) => x.textContent.trim().length > 20)
-        if (!p) return { stats, islands, edited: false }
+        const images = [...document.querySelectorAll('.visual-doc .asciidoc-image img')].map((i) => [i.getAttribute('src'), i.naturalWidth])
+        const diagrams = [...document.querySelectorAll('.visual-doc .asciidoc-diagram')].map((d) => d.querySelector('.asciidoc-diagram-preview img')?.naturalWidth ?? 0)
+        const error = document.querySelector('.visual-editor .error')?.textContent
+        if (!p) return { stats, islands, images, diagrams, error, edited: false }
         const range = document.createRange()
         const text = p.firstChild
         range.setStart(text, 0); range.setEnd(text, Math.min(6, text.textContent.length))
         const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range)
         p.closest('.ProseMirror').focus()
         document.execCommand('bold')
-        return { stats, islands, edited: true }
+        return { stats, islands, images, diagrams, error, edited: true }
       })()`)
       await new Promise((r) => setTimeout(r, 800))
       const text: string | undefined = await win.webContents.executeJavaScript('window.__studioTest.activeText()')

@@ -55,8 +55,8 @@ select { width: 100%; background: var(--bg); border: 1px solid var(--line); bord
 .project-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .project-actions { display: flex; gap: 0.4rem; }
 .error { color: var(--error); padding: 0.5rem 0.75rem; white-space: pre-wrap; }
-.hint, .footnote { color: var(--muted); padding: 0.5rem 0.75rem; }
-.footnote { border-top: 1px solid var(--line); font-size: 12px; }
+.hint, .sidebar-note { color: var(--muted); padding: 0.5rem 0.75rem; }
+.sidebar-note { border-top: 1px solid var(--line); font-size: 12px; }
 
 .nav-tree { flex: 1; overflow: auto; padding: 0.5rem 0.25rem 1rem; }
 .dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.25); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; z-index: 100; }
@@ -169,4 +169,23 @@ button.pressed { background: var(--active-bg); border-color: var(--accent); colo
 .visual-doc .asciidoc-block.quote { border-width: 0 0 0 4px; font-style: italic; }
 .visual-doc .asciidoc-block:is(.note, .tip, .important, .warning, .caution) { border-width: 0 0 0 4px; border-color: var(--accent); }
 .visual-doc .asciidoc-dlist dd { margin: 0 0 0.5rem 1.25rem; }
-.visual-doc .ProseMirror-selectednode.asciidoc-raw { outline: 2px solid var(--accent); }
+.visual-doc .asciidoc-dlist dd > p { margin: 0; }
+.visual-doc .ProseMirror pre { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.75rem; overflow-x: auto; }
+.visual-doc .ProseMirror pre code { background: none; padding: 0; }
+.visual-doc .asciidoc-header-source, .visual-doc .asciidoc-include-label { font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); }
+.visual-doc .asciidoc-header-source { border-style: dashed; margin: 0.5rem 0; }
+.visual-doc .asciidoc-header-source textarea { width: 100%; font: inherit; }
+.visual-doc .asciidoc-inline { background: var(--panel); border: 1px dashed var(--line); border-radius: 3px; padding: 0 0.15em; }
+.visual-doc .asciidoc-inline img { vertical-align: middle; }
+.visual-doc .asciidoc-inline-source { font: 12px/1.5 ui-monospace, Menlo, monospace; }
+.visual-doc .asciidoc-include { border: 1px dashed var(--line); border-radius: 4px; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.5rem; }
+.visual-doc .asciidoc-image { margin: 0.75rem 0; }
+.visual-doc .asciidoc-image img, .visual-doc .asciidoc-include img, .visual-doc .asciidoc-diagram img { max-width: 100%; }
+.visual-doc .asciidoc-image :is(figcaption, form), .visual-doc .asciidoc-include form { color: var(--muted); font-size: 12px; }
+.visual-doc :is(.asciidoc-image, .asciidoc-include) form label { margin-right: 0.75rem; }
+.visual-doc .asciidoc-page-break { border-top: 1px dashed var(--line); margin: 1rem 0; }
+.visual-doc .asciidoc-diagram { border: 1px solid var(--line); border-radius: 4px; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.5rem; }
+.visual-doc .asciidoc-diagram-label, .visual-doc .asciidoc-diagram-label button { font-size: 11px; color: var(--muted); }
+.visual-doc .asciidoc-diagram-preview { overflow-x: auto; background: #fff; }
+.visual-doc [hidden] { display: none; }
+.visual-doc .ProseMirror-selectednode:is(.asciidoc-raw, .asciidoc-inline, .asciidoc-include, .asciidoc-image) { outline: 2px solid var(--accent); }

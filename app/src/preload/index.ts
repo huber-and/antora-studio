@@ -44,6 +44,7 @@ const api: StudioApi = {
   updateStatus: () => ipcRenderer.invoke('update:status'),
   onUpdateStatus: (cb) => subscribe('update:status', cb),
   visualDocument: (path, text) => ipcRenderer.invoke('visual:document', path, text),
+  visualRender: (path, attributes, source) => ipcRenderer.invoke('visual:render', path, attributes, source),
   setDirty: (dirty) => ipcRenderer.send('app:dirty', dirty),
   onProjectUpdated: (cb) => subscribe('project:updated', cb),
   onFileChanged: (cb) => subscribe('file:changed', cb),
