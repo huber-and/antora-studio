@@ -12,9 +12,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "smoke": "electron-vite build && electron . --smoke",
-    "dist": "npm run stdlib && electron-vite build && electron-builder",
-    "dist:dir": "npm run stdlib && electron-vite build && electron-builder --dir",
-    "stdlib": "node scripts/fetch-plantuml-stdlib.mjs"
+    "dist": "npm run stdlib && npm run licenses && electron-vite build && electron-builder",
+    "dist:dir": "npm run stdlib && npm run licenses && electron-vite build && electron-builder --dir",
+    "stdlib": "node scripts/fetch-plantuml-stdlib.mjs",
+    "licenses": "node scripts/third-party.mjs"
   },
   "dependencies": {
     "@antora/asciidoc-loader": "3.2.3",

@@ -14,6 +14,12 @@ files:
 asarUnpack:
   # Read as files at runtime (preview assets); unpacked so they are plain files on every platform.
   - resources/**
+# Next to app.asar, as plain files: Antora Studio's licence and those of the software it contains.
+extraResources:
+  - from: ../LICENSE
+    to: LICENSE.txt
+  - from: ../THIRD-PARTY-NOTICES.txt
+    to: THIRD-PARTY-NOTICES.txt
 # File names without spaces: GitHub turns a space in a release asset into a dot, and the update
 # metadata must name the asset exactly.
 artifactName: Antora-Studio-${version}-${arch}.${ext}

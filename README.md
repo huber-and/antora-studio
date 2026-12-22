@@ -52,4 +52,5 @@ Then open `architecture-docs/target/docs/index.html`.
 
 ## License
 
-Apache License 2.0
+Apache License 2.0. The licences of the software it contains are listed in
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
