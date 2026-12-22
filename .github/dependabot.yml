@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: "npm"
+    directory: "/app"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      antora:
+        patterns:
+          - "@antora/*"
+      editor:
+        patterns:
+          - "@codemirror/*"
+          - "@lezer/*"
+          - "@tiptap/*"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+    ignore:
+      # Must match Antora's Asciidoctor 2.2; newer lines need Asciidoctor 4 (ADR-7).
+      - dependency-name: "asciidoctor-kroki"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "npm"
+    directory: "/architecture-docs"
+    schedule:
+      interval: "weekly"
