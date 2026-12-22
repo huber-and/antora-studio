@@ -19,7 +19,7 @@
 // Full-text search over the project's pages, in their AsciiDoc source. Unsaved editor text
 // (drafts) is searched instead of the file on disk, so results match what the author sees.
 import type { SearchResult } from '../shared/api'
-import type { Project } from './project'
+import { plainTitle, type Project } from './project'
 
 export const MAX_MATCHES_PER_PAGE = 20
 export const MAX_PAGES = 200
@@ -35,8 +35,8 @@ export function searchProject (project: Project, query: string, drafts: Map<stri
   for (const page of pages) {
     const path = page.src.abspath
     const text = (path && drafts.get(path)) ?? page.contents?.toString('utf8') ?? ''
-    const title: string = page.asciidoc?.doctitle ?? page.src.relative
-    const titleHit = words.every((w) => stripTags(title).toLowerCase().includes(w))
+    const title = page.asciidoc?.doctitle ? plainTitle(page.asciidoc.doctitle) : page.src.relative
+    const titleHit = words.every((w) => title.toLowerCase().includes(w))
     const matches: SearchResult['matches'] = []
     const lines = plainLines(text)
     for (let i = 0; i < lines.length && matches.length < MAX_MATCHES_PER_PAGE; i++) {
@@ -46,7 +46,7 @@ export function searchProject (project: Project, query: string, drafts: Map<stri
     if (!titleHit && !matches.length) continue
     results.push({
       url: page.pub!.url,
-      title: stripTags(title),
+      title,
       component: page.src.component,
       version: page.src.version,
       ...(path ? { path } : {}),
@@ -56,10 +56,6 @@ export function searchProject (project: Project, query: string, drafts: Map<stri
   }
   // Pages whose title matches come first.
   return results.sort((a, b) => Number(words.every((w) => b.title.toLowerCase().includes(w))) - Number(words.every((w) => a.title.toLowerCase().includes(w))))
-}
-
-function stripTags (s: string): string {
-  return s.replace(/<[^>]+>/g, '')
 }
 
 const DELIMITER = /^(-{4,}|\.{4,}|={4,}|\*{4,}|_{4,}|\+{4,}|\/{4,}|--|\|===|,===|:===|!===)\s*$/

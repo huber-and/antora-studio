@@ -134,12 +134,11 @@ function simplify (items: NavItem[]): NavNode[] {
   })
 }
 
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"' }
+
+/** One pass, so `&amp;lt;` becomes the text `&lt;` and is not decoded a second time. */
 export function decodeEntities (s: string): string {
-  return s
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
+  return s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot));/gi, (all, dec, hex, name) =>
+    name ? NAMED[name] ?? all : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16))
+  )
 }

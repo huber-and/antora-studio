@@ -19,7 +19,7 @@
 // Full-text search over the pages' AsciiDoc source, unsaved text included.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { resolve } from 'node:path'
-import { openProject, type Project } from '../src/main/project'
+import { openProject, plainTitle, type Project } from '../src/main/project'
 import { plainInline, plainLines, searchProject } from '../src/main/search'
 
 let project: Project
@@ -57,6 +57,19 @@ describe('search', () => {
     // Control lines are not hits: `[[adr-2]]` and `xref:` targets do not match their syntax.
     expect(searchProject(project, 'adoc[').length).toBe(0)
     expect(searchProject(project, 'imagesdir').length).toBe(0)
+  })
+
+  it('shows titles as text, decoding entities once', () => {
+    expect(plainTitle('Import &amp; <em>Export</em>')).toBe('Import & Export')
+    expect(plainTitle('The &amp;lt; entity, Author&#8217;s &#x41;')).toBe('The &lt; entity, Author\u2019s A')
+    const page = project.catalog.resolvePage('docs::12_glossary.adoc')! as any
+    const before = page.asciidoc.doctitle
+    page.asciidoc.doctitle = 'Terms &amp; Names'
+    try {
+      expect(searchProject(project, 'terms & names')[0].title).toBe('Terms & Names')
+    } finally {
+      page.asciidoc.doctitle = before
+    }
   })
 
   it('returns nothing for an empty query', () => {

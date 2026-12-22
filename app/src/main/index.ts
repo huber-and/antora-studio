@@ -23,7 +23,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { SITE_SCHEME, type MenuCommand, type PageEntry, type ProjectModel, type RecentProject, type Settings, type UpdateStatus } from '../shared/api'
 import { normalise, projectAttributes, readSettings, writeSettings, DEFAULT_SETTINGS } from './settings'
 import { Updater } from './updates'
-import { openProject, projectModel, type Project } from './project'
+import { openProject, plainTitle, projectModel, type Project } from './project'
 import { createSiteHandler } from './site-protocol'
 import { captureLogs, drain } from './log'
 import { Workspace, type Change } from './workspace'
@@ -311,7 +311,7 @@ ipcMain.handle('catalog:pages', (): PageEntry[] =>
     version: p.src.version,
     module: p.src.module,
     relative: p.src.relative,
-    title: p.asciidoc?.doctitle,
+    title: p.asciidoc?.doctitle && plainTitle(p.asciidoc.doctitle),
     url: p.pub?.url,
   }))
 )

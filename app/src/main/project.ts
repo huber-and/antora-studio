@@ -357,7 +357,7 @@ export function bundledExtensions (playbook: Playbook): string[] {
 export function simplify (items: NavItem[]): NavNode[] {
   return items.map((it) => {
     const node: NavNode = {}
-    if (it.content) node.title = decodeEntities(stripTags(it.content))
+    if (it.content) node.title = plainTitle(it.content)
     if (it.url) node.url = it.url
     if (it.urlType) node.type = it.urlType
     if (it.items?.length) node.items = simplify(it.items)
@@ -365,16 +365,16 @@ export function simplify (items: NavItem[]): NavNode[] {
   })
 }
 
-function stripTags (s: string): string {
-  return s.replace(/<[^>]+>/g, '')
+/** A title Asciidoctor converted to HTML, as text. For display only: the UI escapes it again. */
+export function plainTitle (html: string): string {
+  return decodeEntities(html.replace(/<[^>]+>/g, ''))
 }
 
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"' }
+
+/** One pass, so `&amp;lt;` becomes the text `&lt;` and is not decoded a second time. */
 export function decodeEntities (s: string): string {
-  return s
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
+  return s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot));/gi, (all, dec, hex, name) =>
+    name ? NAMED[name] ?? all : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16))
+  )
 }
