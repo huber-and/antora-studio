@@ -218,7 +218,7 @@ teex 1.0.1 (MIT) https://www.npmjs.com/package/teex
 text-decoder 1.2.7 (Apache-2.0) https://www.npmjs.com/package/text-decoder
 thread-stream 4.2.1 (MIT) https://www.npmjs.com/package/thread-stream
 tiny-typed-emitter 2.1.0 (MIT) https://www.npmjs.com/package/tiny-typed-emitter
-tiptap-asciidoc 0.2.1 (MIT) https://www.npmjs.com/package/tiptap-asciidoc
+tiptap-asciidoc 0.2.2 (MIT) https://www.npmjs.com/package/tiptap-asciidoc
 to-buffer 1.2.2 (MIT) https://www.npmjs.com/package/to-buffer
 to-regex-range 5.0.1 (MIT) https://www.npmjs.com/package/to-regex-range
 Twemoji graphics in @plantuml/core, (c) Twitter, Inc and other contributors, converted to JavaScript (CC-BY-4.0) https://github.com/twitter/twemoji
@@ -5329,7 +5329,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-tiptap-asciidoc 0.2.1
+tiptap-asciidoc 0.2.2
 ================================================================================
 
 MIT License
