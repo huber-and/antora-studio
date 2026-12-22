@@ -82,7 +82,7 @@ Antora knows two kinds of extensions. Only one of them matters for rendering.
 |===
 
 Bundled fallbacks must be compatible with Asciidoctor 2.2, the version Antora 3.2 pins (for
-example `asciidoctor-kroki` 0.18.x, not 2.0). PlantUML blocks are handled by Antora Studio's own
+example `asciidoctor-kroki` 0.x, not 2.0). PlantUML blocks are handled by Antora Studio's own
 extension and rendered locally (see xref:09_09_local_plantuml.adoc[ADR-9]).
 
 On request (*File → Run Generator Extensions*), generator extensions run through Antora's own

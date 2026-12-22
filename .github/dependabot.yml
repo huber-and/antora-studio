@@ -17,17 +17,11 @@ updates:
       antora:
         patterns:
           - "@antora/*"
-      editor:
-        patterns:
-          - "@codemirror/*"
-          - "@lezer/*"
-          - "@tiptap/*"
-      react:
-        patterns:
-          - "react"
-          - "react-dom"
-          - "@types/react"
-          - "@types/react-dom"
+      # One pull request for all small updates: single ones conflict in package-lock.json.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
     ignore:
       # Must match Antora's Asciidoctor 2.2; newer lines need Asciidoctor 4 (ADR-7).
       - dependency-name: "asciidoctor-kroki"
@@ -36,3 +30,8 @@ updates:
     directory: "/architecture-docs"
     schedule:
       interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"

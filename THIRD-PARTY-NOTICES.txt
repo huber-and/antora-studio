@@ -27,7 +27,7 @@ which are installed with the application.
 @codemirror/search 6.7.3 (MIT) https://www.npmjs.com/package/@codemirror/search
 @codemirror/state 6.7.6 (MIT) https://www.npmjs.com/package/@codemirror/state
 @codemirror/streamparser 6.0.0 (MIT) https://www.npmjs.com/package/@codemirror/streamparser
-@codemirror/view 6.44.2 (MIT) https://www.npmjs.com/package/@codemirror/view
+@codemirror/view 6.44.3 (MIT) https://www.npmjs.com/package/@codemirror/view
 @iarna/toml 2.2.5 (ISC) https://www.npmjs.com/package/@iarna/toml
 @lezer/common 1.5.7 (MIT) https://www.npmjs.com/package/@lezer/common
 @lezer/highlight 1.2.5 (MIT) https://www.npmjs.com/package/@lezer/highlight
@@ -38,35 +38,35 @@ which are installed with the application.
 @nodelib/fs.walk 1.2.8 (MIT) https://www.npmjs.com/package/@nodelib/fs.walk
 @pinojs/redact 0.4.0 (MIT) https://www.npmjs.com/package/@pinojs/redact
 @plantuml/core 1.2026.10 (MIT) https://www.npmjs.com/package/@plantuml/core
-@tiptap/core 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/core
-@tiptap/extension-blockquote 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-blockquote
-@tiptap/extension-bold 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-bold
-@tiptap/extension-bullet-list 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-bullet-list
-@tiptap/extension-code 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-code
-@tiptap/extension-code-block 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-code-block
-@tiptap/extension-document 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-document
-@tiptap/extension-dropcursor 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-dropcursor
-@tiptap/extension-gapcursor 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-gapcursor
-@tiptap/extension-hard-break 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-hard-break
-@tiptap/extension-heading 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-heading
-@tiptap/extension-horizontal-rule 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-horizontal-rule
-@tiptap/extension-italic 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-italic
-@tiptap/extension-link 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-link
-@tiptap/extension-list 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-list
-@tiptap/extension-list-item 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-list-item
-@tiptap/extension-list-keymap 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-list-keymap
-@tiptap/extension-ordered-list 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-ordered-list
-@tiptap/extension-paragraph 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-paragraph
-@tiptap/extension-strike 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-strike
-@tiptap/extension-table 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-table
-@tiptap/extension-text 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-text
-@tiptap/extension-underline 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extension-underline
-@tiptap/extensions 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/extensions
-@tiptap/pm 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/pm
-@tiptap/starter-kit 3.35.2 (MIT) https://www.npmjs.com/package/@tiptap/starter-kit
+@tiptap/core 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/core
+@tiptap/extension-blockquote 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-blockquote
+@tiptap/extension-bold 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-bold
+@tiptap/extension-bullet-list 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-bullet-list
+@tiptap/extension-code 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-code
+@tiptap/extension-code-block 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-code-block
+@tiptap/extension-document 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-document
+@tiptap/extension-dropcursor 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-dropcursor
+@tiptap/extension-gapcursor 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-gapcursor
+@tiptap/extension-hard-break 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-hard-break
+@tiptap/extension-heading 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-heading
+@tiptap/extension-horizontal-rule 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-horizontal-rule
+@tiptap/extension-italic 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-italic
+@tiptap/extension-link 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-link
+@tiptap/extension-list 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-list
+@tiptap/extension-list-item 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-list-item
+@tiptap/extension-list-keymap 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-list-keymap
+@tiptap/extension-ordered-list 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-ordered-list
+@tiptap/extension-paragraph 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-paragraph
+@tiptap/extension-strike 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-strike
+@tiptap/extension-table 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-table
+@tiptap/extension-text 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-text
+@tiptap/extension-underline 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extension-underline
+@tiptap/extensions 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/extensions
+@tiptap/pm 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/pm
+@tiptap/starter-kit 3.35.3 (MIT) https://www.npmjs.com/package/@tiptap/starter-kit
 abort-controller 3.0.0 (MIT) https://www.npmjs.com/package/abort-controller
 argparse 2.0.1 (Python-2.0) https://www.npmjs.com/package/argparse
-asciidoctor-kroki 0.18.2 (MIT) https://www.npmjs.com/package/asciidoctor-kroki
+asciidoctor-kroki 0.19.0 (MIT) https://www.npmjs.com/package/asciidoctor-kroki
 asciidoctor-opal-runtime 0.3.4 (MIT) https://www.npmjs.com/package/asciidoctor-opal-runtime
 async-lock 1.5.0 (MIT) https://www.npmjs.com/package/async-lock
 atomic-sleep 1.0.0 (MIT) https://www.npmjs.com/package/atomic-sleep
@@ -83,7 +83,7 @@ cache-directory 2.0.0 (LGPL-3.0+) https://www.npmjs.com/package/cache-directory
 call-bind 1.0.9 (MIT) https://www.npmjs.com/package/call-bind
 call-bind-apply-helpers 1.0.2 (MIT) https://www.npmjs.com/package/call-bind-apply-helpers
 call-bound 1.0.4 (MIT) https://www.npmjs.com/package/call-bound
-chokidar 6.0.0 (MIT) https://www.npmjs.com/package/chokidar
+chokidar 6.0.1 (MIT) https://www.npmjs.com/package/chokidar
 clean-git-ref 2.0.1 (Apache-2.0) https://www.npmjs.com/package/clean-git-ref
 clone 2.1.2 (MIT) https://www.npmjs.com/package/clone
 convict 6.2.5 (Apache-2.0) https://www.npmjs.com/package/convict
@@ -666,7 +666,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-@codemirror/autocomplete 6.20.4, @codemirror/commands 6.11.2, @codemirror/language 6.13.1, @codemirror/search 6.7.3, @codemirror/state 6.7.6, @codemirror/streamparser 6.0.0, @codemirror/view 6.44.2
+@codemirror/autocomplete 6.20.4, @codemirror/commands 6.11.2, @codemirror/language 6.13.1, @codemirror/search 6.7.3, @codemirror/state 6.7.6, @codemirror/streamparser 6.0.0, @codemirror/view 6.44.3
 ================================================================================
 
 MIT License
@@ -892,7 +892,7 @@ SOFTWARE.
  */
 
 ================================================================================
-@tiptap/core 3.35.2, @tiptap/extension-blockquote 3.35.2, @tiptap/extension-bold 3.35.2, @tiptap/extension-bullet-list 3.35.2, @tiptap/extension-code 3.35.2, @tiptap/extension-code-block 3.35.2, @tiptap/extension-document 3.35.2, @tiptap/extension-dropcursor 3.35.2, @tiptap/extension-gapcursor 3.35.2, @tiptap/extension-hard-break 3.35.2, @tiptap/extension-heading 3.35.2, @tiptap/extension-horizontal-rule 3.35.2, @tiptap/extension-italic 3.35.2, @tiptap/extension-link 3.35.2, @tiptap/extension-list 3.35.2, @tiptap/extension-list-item 3.35.2, @tiptap/extension-list-keymap 3.35.2, @tiptap/extension-ordered-list 3.35.2, @tiptap/extension-paragraph 3.35.2, @tiptap/extension-strike 3.35.2, @tiptap/extension-table 3.35.2, @tiptap/extension-text 3.35.2, @tiptap/extension-underline 3.35.2, @tiptap/extensions 3.35.2, @tiptap/pm 3.35.2, @tiptap/starter-kit 3.35.2
+@tiptap/core 3.35.3, @tiptap/extension-blockquote 3.35.3, @tiptap/extension-bold 3.35.3, @tiptap/extension-bullet-list 3.35.3, @tiptap/extension-code 3.35.3, @tiptap/extension-code-block 3.35.3, @tiptap/extension-document 3.35.3, @tiptap/extension-dropcursor 3.35.3, @tiptap/extension-gapcursor 3.35.3, @tiptap/extension-hard-break 3.35.3, @tiptap/extension-heading 3.35.3, @tiptap/extension-horizontal-rule 3.35.3, @tiptap/extension-italic 3.35.3, @tiptap/extension-link 3.35.3, @tiptap/extension-list 3.35.3, @tiptap/extension-list-item 3.35.3, @tiptap/extension-list-keymap 3.35.3, @tiptap/extension-ordered-list 3.35.3, @tiptap/extension-paragraph 3.35.3, @tiptap/extension-strike 3.35.3, @tiptap/extension-table 3.35.3, @tiptap/extension-text 3.35.3, @tiptap/extension-underline 3.35.3, @tiptap/extensions 3.35.3, @tiptap/pm 3.35.3, @tiptap/starter-kit 3.35.3
 ================================================================================
 
 MIT License
@@ -1203,7 +1203,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ================================================================================
-asciidoctor-kroki 0.18.2, asciidoctor-opal-runtime 0.3.4
+asciidoctor-kroki 0.19.0, asciidoctor-opal-runtime 0.3.4
 ================================================================================
 
 MIT License
@@ -2568,7 +2568,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-chokidar 6.0.0
+chokidar 6.0.1
 ================================================================================
 
 The MIT License (MIT)

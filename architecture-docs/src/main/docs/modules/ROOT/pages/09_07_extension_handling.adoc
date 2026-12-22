@@ -20,8 +20,8 @@ add "last updated" data or mark issue keys for publishing. All of them assume a 
   author is told which version is in use.
 * Bundled fallbacks must match Antora's Asciidoctor 2.2 (ADR-4). This rules out the newest
   release of some extensions: `asciidoctor-kroki` 2.0.0 declares a peer dependency on
-  `@asciidoctor/core` `>=4.0.0 <5.0.0`, so the bundle ships the 0.18.x line (0.18.2 at the time of
-  writing), which is also what our documentation repositories use.
+  `@asciidoctor/core` `>=4.0.0 <5.0.0`, so the bundle ships the 0.x line (0.19.0 since
+  December 2026, which still accepts `@asciidoctor/core` `>=2.2 <4.0`).
 * PlantUML blocks are an exception: they are rendered locally by Antora Studio itself, even when
   the playbook routes them through Kroki (see xref:09_09_local_plantuml.adoc[ADR-9]).
 * Generator extensions are not run. The project view lists them so the author knows they are

@@ -51,7 +51,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 | *Extension versions bound to Asciidoctor 2.2.* Current releases of some extensions require
   Asciidoctor 4 (`asciidoctor-kroki` 2.0).
 | low
-| Bundle the last compatible line (0.18.x). Re-evaluate together with the Antora upgrade that
+| Bundle the last compatible line (0.x). Re-evaluate together with the Antora upgrade that
   moves to Asciidoctor 4.
 
 | *Performance on large projects.* The header pass and navigation building run for every page on

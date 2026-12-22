@@ -38,7 +38,7 @@ describe('bundled extensions', () => {
     const page = join(root, 'architecture-docs/src/main/docs/modules/ROOT/pages/12_glossary.adoc')
     writeFileSync(page, readFileSync(page, 'utf8') + '\n[graphviz]\n----\ndigraph { a -> b }\n----\n')
     const project = await openProject(playbook, { localPlantUml: false })
-    expect(projectModel(project, playbook, []).bundledExtensions).toEqual(['asciidoctor-kroki 0.18.2'])
+    expect(projectModel(project, playbook, []).bundledExtensions).toEqual(['asciidoctor-kroki 0.19.0'])
     const html = renderFile(project, project.catalog.resolvePage('docs::12_glossary.adoc')!).html
     expect(html).toMatch(/kroki\.io\/graphviz\/svg\//)
   })
