@@ -27,7 +27,7 @@ which are installed with the application.
 @codemirror/search 6.7.3 (MIT) https://www.npmjs.com/package/@codemirror/search
 @codemirror/state 6.7.6 (MIT) https://www.npmjs.com/package/@codemirror/state
 @codemirror/streamparser 6.0.0 (MIT) https://www.npmjs.com/package/@codemirror/streamparser
-@codemirror/view 6.44.3 (MIT) https://www.npmjs.com/package/@codemirror/view
+@codemirror/view 6.44.5 (MIT) https://www.npmjs.com/package/@codemirror/view
 @iarna/toml 2.2.5 (ISC) https://www.npmjs.com/package/@iarna/toml
 @lezer/common 1.5.7 (MIT) https://www.npmjs.com/package/@lezer/common
 @lezer/highlight 1.2.5 (MIT) https://www.npmjs.com/package/@lezer/highlight
@@ -666,7 +666,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-@codemirror/autocomplete 6.20.4, @codemirror/commands 6.11.2, @codemirror/language 6.13.1, @codemirror/search 6.7.3, @codemirror/state 6.7.6, @codemirror/streamparser 6.0.0, @codemirror/view 6.44.3
+@codemirror/autocomplete 6.20.4, @codemirror/commands 6.11.2, @codemirror/language 6.13.1, @codemirror/search 6.7.3, @codemirror/state 6.7.6, @codemirror/streamparser 6.0.0, @codemirror/view 6.44.5
 ================================================================================
 
 MIT License
